@@ -1,0 +1,1 @@
+"""FormatForge application package."""

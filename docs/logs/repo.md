@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-04 22:52 — feat/config-settings — record decision log workflow
+- Files: AGENTS.md, comms.md, docs/logs/closed_tickets.md
+- What changed: Archived resolved configuration decisions and added the open and closed log workflow to contributor instructions.
+- Why: Keep the remaining OD-1, OD-6, OD-7 and FR-93 questions visible while retaining the decisions for debugging.
+- Tests: Verified all 14 palette values against the author update and checked the cross-references. Documentation only.
+- Known issues / follow-ups: Remaining decisions are in comms.md.
+
 ## 2026-12-04 21:52 — chore/git-setup — chore(repo): configure git
 - Files: .gitignore, .gitmessage.txt, .github/release.yml, AGENTS.md, comms.md, docs/logs/, docs/Session 5 (latest)/
 - What changed: Set up repository tracking, the commit template, release notes, and contributor instructions.
