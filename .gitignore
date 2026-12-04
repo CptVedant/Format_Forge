@@ -1,0 +1,38 @@
+# Local project archives and FFmpeg distribution
+/docs/Previous Sessions.zip
+/docs/Previous Session.zip
+/doc/Previous Session.zip
+/ffmpeg/
+
+# Python and local environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Tests and analysis
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build and packaging
+/build/
+/dist/
+*.build/
+*.dist/
+*.onefile-build/
+
+# Local logs, editor files, and Windows metadata
+*.log
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+~$*.docx
