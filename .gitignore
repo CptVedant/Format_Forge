@@ -30,6 +30,8 @@ htmlcov/
 *.onefile-build/
 
 # Local logs, editor files, and Windows metadata
+/settings.json
+/settings-*.tmp
 *.log
 .vscode/
 .idea/

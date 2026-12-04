@@ -1,0 +1,107 @@
+# FormatForge closed ticket log
+
+See [open decisions and questions](../../comms.md) for unresolved items.
+
+## 2026-12-04 — Rename-only launch Default
+- Type: decision
+- Where: SRS FR-61 through FR-64, OD-6. System Specification Section 5.
+- Decision: Launch on `Default`, which uses the same settings as `Renaming batch picture`. It keeps the source format, writes renamed copies to the output folder, and leaves source files untouched.
+- Status: answered by author
+
+## 2026-12-04 — Full appearance palettes
+- Type: decision
+- Where: SRS FR-93 and FR-102. System Specification Section 5.
+- Decision: Apply the full Blue, Indigo and Teal palettes, including backgrounds, text and borders. The author will update the SRS.
+- Status: answered by author
+
+## 2026-12-04 — Installed FFmpeg option checks
+- Type: decision
+- Where: SRS FR-13, FR-74 and OD-1. System Specification Section 10, SO-1.
+- Verification: FFmpeg build `2026-09-21-git-a9cbcc2bbb-full_build-www.gyan.dev` encoded and decoded generated test images.
+
+| Format | Observed behavior |
+| --- | --- |
+| JPEG | MJPEG accepted and decoded at both ends of the specified `-q:v` range of 2–31. The app's 1–100 quality scale requires a mapping. |
+| WebP | libwebp reports native quality 0–100 and encoded at 0, 70, 80 and 100. Quality 100 alone changed the RGB pixels. Adding `-lossless 1` preserved them exactly. |
+| AVIF | libsvtav1 reports CRF 0–63. CRF 0 alone changed decoded pixels. `-svtav1-params lossless=1` preserved the tested YUV 4:2:0 samples exactly. av1_nvenc reports CQ 0–63, with 0 meaning automatic, and worked at CQ 36 on a 512 × 512 image. |
+| PNG | Effort 0 and 9 both preserved RGB pixels exactly. On the test image, 10 produced the same file as 9. The app keeps the explicit 0–9 effort scale. |
+
+- Status: Command checks complete. Photo tuning, encoder implementation and NVENC lossless are tracked in `comms.md`.
+
+## 2026-12-04 — Built-in preset settings and rename-only output
+- Type: decision
+- Where: SRS FR-61 through FR-64, OD-6. System Specification Sections 5 and 10.
+- Decision: Rename-only writes renamed copies to the output folder, keeps the source format, and leaves source files untouched. The author supplied the following settings for the four built-ins.
+
+| Preset | Format | Quality or effort | Background |
+| --- | --- | --- | --- |
+| Renaming batch picture | Same as source | No re-encode | Not applicable |
+| Pic for web | WebP | 80 | Not applicable |
+| High compression | AVIF | 45 | Not applicable |
+| Moderate compression | WebP | 70 | Not applicable |
+
+- Status: answered by author. Launch Default and FFmpeg verification remain in `comms.md`.
+
+## 2026-12-04 — Format-specific quality maxima
+- Type: decision
+- Where: SRS FR-13 and FR-74, OD-1. System Specification Section 10, SO-1.
+- Decision: The maximum for each control follows the maximum supported by that format. PNG has a separate compression effort control. Balanced remains provisionally 75 until photo testing.
+- Status: answered by author. Exact ranges, mappings and lossless settings still need SO-1 verification.
+
+## 2026-12-04 — Preset management dialog
+- Type: decision
+- Where: SRS FR-64, OD-7. System Specification Sections 4 and 5.
+- Decision: The rename control opens a dialog. From top to bottom it has a **Rename** heading, a new-name field, space for a duplicate-name error, and a saved-preset list with a delete action on each item.
+- Status: answered by author
+
+## 2026-12-04 — Blue, Indigo and Teal palette values
+- Type: decision
+- Where: SRS FR-93 and FR-102. System Specification Section 5.
+- Decision: The author supplied the following Light and Dark values. Application of non-action colours is tracked separately in `comms.md`.
+
+| Token | Blue Light | Blue Dark | Indigo Light | Indigo Dark | Teal Light | Teal Dark |
+| --- | --- | --- | --- | --- | --- | --- |
+| `bg_main` | `#F4F7FB` | `#0E1624` | `#F5F5FC` | `#111022` | `#F2F9F8` | `#0C1C1B` |
+| `bg_card` | `#E6EEF8` | `#172338` | `#EAE9F8` | `#1C1A36` | `#E1F1EF` | `#152B29` |
+| `accent` | `#2563EB` | `#3B82F6` | `#4F46E5` | `#6366F1` | `#0D9488` | `#14B8A6` |
+| `accent_hover` | `#1D4ED8` | `#2563EB` | `#4338CA` | `#4F46E5` | `#0F766E` | `#0D9488` |
+| `text_main` | `#0F172A` | `#F8FAFC` | `#131126` | `#F8F8FC` | `#0F2422` | `#F4FBFB` |
+| `text_muted` | `#475569` | `#94A3B8` | `#524E73` | `#9B96BD` | `#4A6B68` | `#8FB3AF` |
+| `border` | `#CBD5E1` | `#283956` | `#D2D0EE` | `#2F2C54` | `#C4E0DD` | `#244441` |
+
+- Status: answered by author for the supplied values
+
+## 2026-12-04 — Supported formats and named built-in presets
+- Type: decision
+- Where: SRS FR-61 through FR-64, OD-6. System Specification Section 5.
+- Decision: The author confirmed JPEG, PNG, AVIF and WebP as the initial output formats. The named built-ins are `Renaming batch picture` (rename only, without compression or conversion), `Pic for web` (compression), `High compression` (AVIF) and `Moderate compression` (WebP).
+- Status: answered by author. Preset settings are recorded above. The launch preset is tracked in `comms.md`.
+
+## 2026-12-04 — Provisional Balanced quality
+- Type: decision
+- Where: SRS FR-13, OD-1. System Specification Section 10.
+- Decision: The author delegated the starting value. Balanced starts at 75 on the internal 1–100 scale. This is a baseline for photo tests, and individual encoders will have their own mappings.
+- Status: answered by author. Final tuning is tracked in `comms.md`.
+
+## 2026-12-04 — Duplicate saved preset names
+- Type: decision
+- Where: SRS FR-64, OD-7.
+- Decision: Saving a preset with an existing name returns an error and preserves the existing preset.
+- Status: answered by author
+
+## 2026-12-04 — Warm neutral and Terracotta palette
+- Type: decision
+- Where: SRS FR-93 and FR-102. System Specification Section 5.
+- Decision: The author supplied these Light and Dark palette values.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| `bg_main` | `#FAF6F0` | `#1E1B18` |
+| `bg_card` | `#F0E7DB` | `#2A2521` |
+| `accent` (Terracotta) | `#D96B43` | `#E07A5F` |
+| `accent_hover` (Terracotta) | `#C05832` | `#C8644A` |
+| `text_main` | `#2C2520` | `#F4EFEA` |
+| `text_muted` | `#7A6F67` | `#A69B92` |
+| `border` | `#DFD3C3` | `#3D3630` |
+
+- Status: answered by author
