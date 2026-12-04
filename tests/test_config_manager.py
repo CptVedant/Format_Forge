@@ -100,3 +100,16 @@ def test_config_manager_reset_keeps_saved_presets(tmp_path: Path) -> None:
 
     assert manager.reset_defaults() == Settings()
     assert manager.presets.saved() == {"Keep": Preset(None)}
+
+
+def test_config_manager_validates_presets_with_production_parser(tmp_path: Path) -> None:
+    """FR-43, FR-65: loading presets uses the same registered tokens as the app."""
+    path = tmp_path / "settings.json"
+    manager = ConfigManager(path=path)
+    manager.presets.add("Valid", Preset(None, naming_pattern="{Filename}-{Frame count}"))
+    manager.presets.add("Invalid", Preset(None, naming_pattern="{Unknown}"))
+    manager.save()
+
+    manager.load()
+
+    assert set(manager.presets.saved()) == {"Valid"}

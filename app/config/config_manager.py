@@ -12,6 +12,7 @@ from typing import TypeVar, cast, get_args
 from app.config.appearance import Accent, AppearanceSettings, Motion, TextSize, Theme
 from app.config.defaults import JpegBackground, OutputFormat, Settings
 from app.config.presets import Preset, PresetStore
+from app.core.validator import InputValidator
 
 T = TypeVar("T", bound=str)
 
@@ -53,7 +54,7 @@ class ConfigManager:
 
     def __init__(
         self,
-        validate_naming_pattern: Callable[[str], bool],
+        validate_naming_pattern: Callable[[str], bool] = InputValidator.validate_naming_pattern,
         path: Path | None = None,
     ) -> None:
         self.path = path if path is not None else get_runtime_dir() / "settings.json"
@@ -132,7 +133,12 @@ class ConfigManager:
         background = values.get("jpeg_background")
         if output_format is not None and output_format not in get_args(OutputFormat):
             return None
-        if not isinstance(naming_pattern, str) or not self._validate_naming_pattern(naming_pattern):
+        if not isinstance(naming_pattern, str):
+            return None
+        try:
+            if not self._validate_naming_pattern(naming_pattern):
+                return None
+        except ValueError:
             return None
         if output_format in ("JPEG", "AVIF", "WebP") and not _in_range(quality, 1, 100):
             return None

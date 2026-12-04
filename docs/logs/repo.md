@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-05 00:05 — feat/core-naming-validation — update ticket workflow
+- Files: AGENTS.md, comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md
+- What changed: Recorded the one-message ticket workflow and deferred NVENC driver investigation.
+- Why: Preserve ongoing tickets for later review and keep new questions visible.
+- Tests: Checked log links and ran git diff --check.
+- Known issues / follow-ups: NVENC driver cause remains unverified.
+
 ## 2026-12-04 22:52 — feat/config-settings — record decision log workflow
 - Files: AGENTS.md, comms.md, docs/logs/closed_tickets.md
 - What changed: Archived resolved configuration decisions and added the open and closed log workflow to contributor instructions.
