@@ -3,7 +3,7 @@
 ## Operating rules
 
 - Be direct and concise. Ask when a requirement is unclear, record conflicts in `comms.md`, and continue with unaffected work.
-- Update `comms.md` whenever a decision changes. Keep open items there and move resolved items to [the closed ticket log](docs/logs/closed_tickets.md). If a decision resolves only part of a question, archive the resolved part and leave the remainder open.
+- Write new tickets in `comms.md`. If a ticket remains unresolved after one message, move it to [the open ticket log](docs/logs/open_tickets.md). Move resolved items to [the closed ticket log](docs/logs/closed_tickets.md).
 - Report the checks you ran, their results, and any required checks you could not run.
 - Use the [Session 5 directive](docs/Session%205%20(latest)/Claude_AGENTS.md), SRS, and System Specification as the current references.
 - Keep changes on feature branches. Get the author's approval before pushing or merging.

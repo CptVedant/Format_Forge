@@ -2,6 +2,11 @@
 
 See [open decisions and questions](../../comms.md) for unresolved items.
 
+## 2026-12-05 — Naming token spellings and specialised fields
+- Where: SRS Appendix B, FR-69, FR-70 and OD-9. System Specification Section 5.
+- Decision: Use displayed field names as tokens and assign distinct names for the date variants. Keep rating, colour label, categories, frame index and frame count visible. Render missing values as `unknown`.
+- Status: answered by author
+
 ## 2026-12-04 — Rename-only launch Default
 - Type: decision
 - Where: SRS FR-61 through FR-64, OD-6. System Specification Section 5.
@@ -26,7 +31,7 @@ See [open decisions and questions](../../comms.md) for unresolved items.
 | AVIF | libsvtav1 reports CRF 0–63. CRF 0 alone changed decoded pixels. `-svtav1-params lossless=1` preserved the tested YUV 4:2:0 samples exactly. av1_nvenc reports CQ 0–63, with 0 meaning automatic, and worked at CQ 36 on a 512 × 512 image. |
 | PNG | Effort 0 and 9 both preserved RGB pixels exactly. On the test image, 10 produced the same file as 9. The app keeps the explicit 0–9 effort scale. |
 
-- Status: Command checks complete. Photo tuning, encoder implementation and NVENC lossless are tracked in `comms.md`.
+- Status: Command checks complete. Photo tuning, encoder implementation and NVENC lossless are tracked in [the open ticket log](open_tickets.md).
 
 ## 2026-12-04 — Built-in preset settings and rename-only output
 - Type: decision
@@ -81,7 +86,7 @@ See [open decisions and questions](../../comms.md) for unresolved items.
 - Type: decision
 - Where: SRS FR-13, OD-1. System Specification Section 10.
 - Decision: The author delegated the starting value. Balanced starts at 75 on the internal 1–100 scale. This is a baseline for photo tests, and individual encoders will have their own mappings.
-- Status: answered by author. Final tuning is tracked in `comms.md`.
+- Status: answered by author. Final tuning is tracked in [the open ticket log](open_tickets.md).
 
 ## 2026-12-04 — Duplicate saved preset names
 - Type: decision
