@@ -1,5 +1,12 @@
 # FormatForge new decisions and questions
 
+## 2026-12-26 — V1 input formats (SO-6 follow-up)
+- Type: decision
+- Where: System Specification 3.6, FR-56 and backend review question 3.
+- Problem: Identify the required inputs and decide whether FFmpeg thumbnail extraction is necessary.
+- Options: Use Pillow with pillow-heif for v1. Retain the placeholder when previews fail.
+- Status: Answered by author in comms_update_7.md. [Input scope closed](docs/logs/closed_tickets.md#v1-input-formats-so-6). FFmpeg thumbnail extraction remains deferred. [Corpus, GUI filtering and packaging](docs/logs/open_tickets.md#2026-12-26--validate-heic-and-heif-release-samples) remain open.
+
 ## 2026-12-26 — Metadata preservation by format (FR-15, FR-100)
 
 - Type: decision
@@ -19,11 +26,11 @@
 
 ### What you can evaluate today
 
-**Review version:** [PR #30](https://github.com/CptVedant/Format_Forge/pull/30) contains the original Block 7 review. The follow-up metadata trial above is local on the same branch. The [updated matrix](docs/end_to_end_checks.md#metadata-by-format) supersedes the original sample results. The author has answered the tag-scope question. The other review topics remain available for discussion.
+**Review version:** PR #30 merged the Block 7 controller and metadata attempt. [Sample evidence](docs/end_to_end_checks.md#metadata-by-format) includes the subsequent HEIC trial.
 
 **The backend can take real images from import through verified output.** You can review the names it plans, the files it writes, the original files it leaves intact, what happens on a partial failure, and the events it sends back. The desktop tabs, dialogs, buttons and installer are future work. The backend tests do not establish how the finished app looks or feels.
 
-**Which version to review:** [GitHub main](https://github.com/CptVedant/Format_Forge/tree/main) was checked at `ddd2a64`, the merge of [PR #28](https://github.com/CptVedant/Format_Forge/pull/28). It covers Blocks 1–6. The local branch `feat/core-controller` contains Block 7 at `68f3b3a`, the first code commit after that merge. This review is a separate documentation change. The branch was subsequently published in PR #30. Use this checkout for the [controller](app/core/controller.py) and [controller tests](tests/test_controller.py). A reviewer looking only at GitHub main will miss the controller and this handoff.
+**Review history:** Blocks 1 through 7 are merged via PR #30 and its predecessors. The [controller](app/core/controller.py) and [controller tests](tests/test_controller.py) are now on main. The input scope update above follows that merge.
 
 **Fastest review route:** Start with [the example batch](#example-batch), then compare [the decisions and trade-offs](#decisions-and-trade-offs) with [the remaining work](#remaining-work). The [review questions](#review-questions) at the end can serve as a meeting agenda.
 
@@ -109,7 +116,7 @@ The last **code** run recorded in the [core log](docs/logs/core.md) passed **149
 | What happens on cancel or a broken file? | [Batch tests](tests/test_pool_manager.py) cancelled a live FFmpeg process after an earlier file completed. The completed output remained, partial work was removed, unfinished rows were counted and another batch started. A bad input did not stop the next valid file. [Controller tests](tests/test_controller.py) also cancelled preflight before any folder was created. |
 | Is parallel mode ready to be the default? | [Parallel tests](tests/test_pool_manager.py) compared decoded MD5s for 1, 2, 3, 2 and 3 workers on four generated inputs across CPU and hardware runs. The generated fixtures matched. The full release corpus and UI responsiveness still need review. Sequential stays the launch default. |
 | Are dimensions, alpha and dates correct? | [Encoder tests](tests/test_encoder.py) check all eight orientations and orientation before resizing. [Transparency tests](tests/test_transparency.py) check actual alpha, JPEG backgrounds and the AVIF mask. [Timestamp tests](tests/test_timestamp.py) and [worker tests](tests/test_pool_manager.py) cover a forced creation-time warning and continuation. Camera metadata is a separate question below. |
-| Can users still convert an image without a preview? | [Thumbnail tests](tests/test_thumbnails.py) cover orientation, a misleading extension, placeholders, duplicate requests, invalidation, eviction and shutdown. An actual GUI tile and the final required input-format list are pending. |
+| Can users still convert an image without a preview? | [Thumbnail tests](tests/test_thumbnails.py) cover orientation, a misleading extension, placeholders, duplicate requests, invalidation, eviction and shutdown. The input list is settled. GUI tile checks remain pending. |
 
 **Failures that changed the implementation**
 
@@ -124,7 +131,7 @@ All six [open tickets](docs/logs/open_tickets.md) are represented here. Each row
 
 | Item | Already demonstrated | What would settle it |
 | --- | --- | --- |
-| Thumbnail fallback (SO-6) | Pillow can produce a cached preview or a neutral placeholder without excluding an input. | List required v1 inputs. If a required file is decodable by FFmpeg and unreadable by Pillow, supply a reproducible sample and confirm whether v1 needs the approved one-frame, timeout-limited, size-capped route. |
+| Thumbnail fallback (SO-6) | Pillow and pillow-heif cover v1 previews. The neutral placeholder leaves the original eligible for conversion. | FFmpeg preview extraction remains deferred. [Real-file checks and packaging](docs/logs/open_tickets.md#2026-12-26--validate-heic-and-heif-release-samples) remain pending. |
 | Output-name parity | The controller, planner and actual worker outputs agreed on tested batches. | In the GUI, compare the first visible preview, all Dry run rows and final paths for the same inputs and choices. Repeat on both interpreters. [Checklist](docs/end_to_end_checks.md#output-names) |
 | Creation-time warning | A forced warning on the first of two images appeared in the converted event and the log. Both images counted as converted. | Show the same file-specific message in the Status tab and confirm the totals. [Checklist](docs/end_to_end_checks.md#creation-time-warning) |
 | Metadata by format | The explicit trial retained Make, Model and DateTimeOriginal in JPEG, PNG and WebP. AVIF dropped all three. Orientation was cleared on all four. | [Sample evidence](docs/end_to_end_checks.md#metadata-by-format). Test the release corpus before the UI and README describe preservation. Format-specific drops are nonblocking. |
@@ -153,7 +160,7 @@ For a shorter walkthrough, run `.venv\Scripts\python.exe -m pytest -q tests/test
 
 1. **Default experience:** Should launch still produce a separate, unchanged-format copy with Skip and one worker? Try explaining the difference between this and selecting a conversion preset to a first-time user.
 2. **Naming and conflict handling:** Does the example batch match your expectation for nested folders, missing fields and skipped numbers? Is another Dry run acceptable when a reviewed output changes? The GUI needs to pass the reviewed plan and return Ask choices keyed by source.
-3. **Fidelity:** The three v1 EXIF tags are settled. Which input formats must work for v1? Identify one real fixture for each requirement that the generated samples do not cover. This also determines whether to revisit SO-6.
+3. **Fidelity:** The three v1 EXIF tags are settled. The [v1 input list](docs/logs/closed_tickets.md#v1-input-formats-so-6) is settled. Identify one real fixture for each requirement that the generated samples do not cover. This also determines whether to revisit SO-6.
 4. **Warnings and recovery:** Are the low-space confirmation, nonfatal timestamp warnings, cancellation counts and ownership checks sufficient for your workflow? Verify that the interface makes the consequences clear before approving the release.
 5. **Next step:** Record the backend review outcome and any corrections here. Keep publication and merge approval explicit. Begin the GUI only after author sign-off. A GUI handoff can proceed with documented release follow-ups if the author accepts those boundaries.
 

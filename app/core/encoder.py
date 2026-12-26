@@ -2,12 +2,16 @@
 
 import logging
 import os
+from io import BytesIO
 from pathlib import Path
 from subprocess import TimeoutExpired
+
+from PIL import Image, ImageOps
 
 from app.config.defaults import Settings
 from app.core.external.ffmpeg_runner import FfmpegRunner
 from app.core.exif_utils import camera_fields
+from app.core.file_ops import needs_pillow_decode
 from app.core.output_check import OutputError, OutputJournal, OutputVerifier, orientation, copy_camera_fields
 from app.core.timestamp import TimestampCopier
 from app.core.transparency import has_transparency, jpeg_filter
@@ -72,7 +76,8 @@ class Encoder:
                       gpu: bool = False, size: tuple[int, int] | None = None) -> list[str | Path]:
         """SO-5: rotate pixels once before applying any requested dimensions."""
         filters = []
-        transform = _ROTATIONS.get(orientation(source))
+        use_pipe = needs_pillow_decode(source)
+        transform = None if use_pipe else _ROTATIONS.get(orientation(source))
         if transform:
             filters.append(transform)
         if size is not None:
@@ -85,8 +90,8 @@ class Encoder:
             if has_transparency(source):
                 filters.append(jpeg_filter(settings.jpeg_background))
         args = [
-            "-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file",
-            "-noautorotate", "-i", source.resolve(), "-map", "0:v:0",
+            "-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "pipe" if use_pipe else "file",
+            "-noautorotate", "-i", "pipe:0" if use_pipe else source.resolve(), "-map", "0:v:0",
             "-frames:v", "1", "-map_metadata", "0",
         ]
         if filters:
@@ -128,7 +133,15 @@ class Encoder:
 
     def _attempt(self, source: Path, temp: Path, settings: Settings, gpu: bool) -> None:
         args = self.build_command(source, temp, settings, gpu=gpu)
-        result = self.runner.run(args)
+        if "pipe:0" in args:
+            # Decode the primary item, including grids, without a disk sidecar.
+            with Image.open(source) as original, BytesIO() as pixels:
+                frame = ImageOps.exif_transpose(original).convert("RGBA")
+                frame.info.clear()
+                frame.save(pixels, format="PNG", compress_level=1)
+                result = self.runner.run(args, input_data=pixels.getvalue())
+        else:
+            result = self.runner.run(args)
         if result.returncode:
             raise OutputError(self.translate_error(result.stderr.decode("utf8", "replace")))
         if settings.output_format != "AVIF":

@@ -2,12 +2,13 @@
 
 See [end-to-end checks](../end_to_end_checks.md) for the integration checklists and run record.
 
-## 2026-12-26 — Thumbnail format scope (SO-6)
-- Where: FR-56, System Specification 3.6. See the [approved approach](closed_tickets.md#2026-12-26--thumbnail-fallback-approach-so-6).
-- Outstanding: Which required v1 inputs, if any, need a decoder outside Pillow? The author will decide whether to enable the FFmpeg route once the format list is known.
-- Revisit: When a required image opens in FFmpeg and fails in Pillow, record the format and a reproducible fixture here. Wait for author confirmation before adding frame extraction.
-- Current behavior: Two Pillow threads, in-memory previews and a neutral placeholder. Preview failure leaves the original eligible for conversion.
-- Status: Deferred by the author in comms_update_5.md.
+## 2026-12-26 — Validate HEIC and HEIF release samples
+- Where: FR-15, FR-56, FR-100 and [SO-6](closed_tickets.md#v1-input-formats-so-6).
+- Evidence: [Synthetic HEIC results](../end_to_end_checks.md#metadata-by-format) include oriented pixels and camera tags. No difficult-file HEIC or HEIF samples were present in the checkout.
+- Follow-up: Test original camera files, grid images, EXIF and container rotation and representative colour profiles. Record source and reopened fields in the matrix. Keep the FFmpeg thumbnail fallback deferred.
+- Block 8: Expose the supported photo inputs only. Hide RAW, JPEG XL and JPEG XR. Exclude SVG and CDR.
+- Block 9: Include pillow-heif and its native libraries in the Nuitka standalone distribution. Verify decoding and previews on a clean installation.
+- Status: Open for corpus and integration evidence.
 
 ## 2026-12-26 — Verify names from preview through conversion
 - Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). Controller preview, Dry run and worker outputs matched on disk under Skip, Rename and Ask. The reviewed-plan check rejected a late collision. Verify the displayed fields and actions in the GUI.

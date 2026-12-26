@@ -16,7 +16,7 @@ from PIL import Image, UnidentifiedImageError, PngImagePlugin
 
 from app.core.external.ffmpeg_runner import FfmpegRunner
 from app.core.exif_utils import camera_exif, camera_fields
-from app.core.file_ops import is_inside_root
+from app.core.file_ops import is_inside_root, needs_pillow_decode
 
 _logger = logging.getLogger(__name__)
 
@@ -118,6 +118,10 @@ class OutputVerifier:
         return code == 0 and path.is_file() and path.stat().st_size > 0
 
     def decode_ok(self, path: Path) -> bool:
+        if needs_pillow_decode(path):
+            with Image.open(path) as image:
+                image.load()
+                return True
         result = self.runner.run([
             "-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "file",
             "-i", path.resolve(), "-map", "0:v", "-abort_on", "empty_output", "-f", "null", "-",
@@ -126,6 +130,9 @@ class OutputVerifier:
 
     def dimensions(self, path: Path) -> tuple[int, int]:
         """Read stored dimensions from the first video stream (FR-78)."""
+        if needs_pillow_decode(path):
+            with Image.open(path) as image:
+                return image.size
         for stream in self.runner.probe(path).get("streams", []):
             if stream.get("codec_type") == "video":
                 width, height = stream.get("width"), stream.get("height")

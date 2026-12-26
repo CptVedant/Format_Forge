@@ -1,5 +1,10 @@
 # FormatForge closed ticket log
 
+## V1 input formats (SO-6)
+- Author answer in comms_update_7.md, 2026-12-26. Support Pillow-readable images including JPEG, PNG, GIF, BMP, TIFF, WebP and AVIF, plus HEIC/HEIF through pillow-heif.
+- V2: CR2/CR3, NEF and ARW via rawpy, JPEG XL and JPEG XR. Outside scope: SVG and CDR.
+- Status: Format scope resolved. Keep the FFmpeg preview fallback deferred. See the [release follow-up](open_tickets.md#2026-12-26--validate-heic-and-heif-release-samples).
+
 ## V1 EXIF scope
 
 - Date: 2026-12-26. Author response in comms_update_6.md, FR-15 and FR-100.
@@ -10,7 +15,7 @@
 - Where: FR-56, Specification 3.6. What should happen when Pillow cannot open a thumbnail?
 - Decision: The author approved one scaled frame in memory through the FFmpeg runner if required. Cap the frame size, set a timeout and show a neutral placeholder on failure or timeout. Cache per file. Keep the original eligible for conversion regardless of preview success.
 - Evidence: Author response in comms_update_5.md, 2026-12-26.
-- Status: Approach approved. The [v1 format scope](open_tickets.md#2026-12-26--thumbnail-format-scope-so-6) remains open. Defer FFmpeg thumbnail coding until the author confirms the need.
+- Status: Approach approved. The [v1 format scope](closed_tickets.md#v1-input-formats-so-6) remains open. Defer FFmpeg thumbnail coding until the author confirms the need.
 
 ## 2026-12-26 — Encoder mappings and CPU retry
 - Where: FR-09 through FR-14, FR-74, SO-1 and OD-1. Spec Section 10.

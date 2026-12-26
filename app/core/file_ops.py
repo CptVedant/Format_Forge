@@ -6,6 +6,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from PIL import Image
+
 from app.core.external.ffmpeg_runner import FfmpegRunner
 from app.core.validator import InputValidator
 
@@ -34,9 +36,40 @@ def _raise_scan_error(error: OSError) -> None:
     raise error
 
 
+# SO-6: shared with the future file picker. Do not rely on suffixes alone.
+DEFERRED_INPUTS = frozenset({
+    ".cr2", ".cr3", ".nef", ".arw", ".raw", ".dng", ".jxl", ".jxr", ".hdp", ".wdp",
+    ".svg", ".svgz", ".cdr", ".eps", ".ps", ".orf", ".raf", ".rw2", ".pef", ".srw",
+})
+
+
+def needs_pillow_decode(path: Path) -> bool:
+    """SO-6: use Pillow for HEIF, first-frame GIFs and less common Pillow plugins."""
+    try:
+        with Image.open(path) as image:
+            return image.format not in {"JPEG", "PNG", "TIFF", "BMP", "AVIF", "WEBP"}
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return False
+
+
 class FileScanner:
     def __init__(self, runner: FfmpegRunner | None = None) -> None:
         self.runner = runner or FfmpegRunner()
+
+    def accepts(self, path: Path) -> bool:
+        """FR-07, SO-6: HEIF tiles can decode even when FFmpeg cannot read the grid."""
+        if path.suffix.casefold() in DEFERRED_INPUTS:
+            return False
+        if path.suffix.casefold() in {".heic", ".heif"} or needs_pillow_decode(path):
+            try:
+                with Image.open(path) as image:
+                    if image.format in ("EPS", "WMF"):
+                        return False
+                    image.load()
+                return True
+            except (OSError, ValueError, SyntaxError):
+                return False
+        return self.runner.can_decode(path)
 
     def scan_inputs(self, paths: Iterable[Path]) -> list[SourceFile]:
         """FR-52, FR-53: import individual files and folders once per path."""
@@ -60,7 +93,7 @@ class FileScanner:
             for item in self.scan(folder):
                 batch[item.path] = item
         for path in files:
-            if path not in batch and self.runner.can_decode(path):
+            if path not in batch and self.accepts(path):
                 batch[path] = SourceFile(path.parent, Path(path.name))
         return list(batch.values())
 
@@ -77,7 +110,7 @@ class FileScanner:
             )
             for name in sorted(files, key=str.casefold):
                 path = parent / name
-                if not _linked(path) and path.is_file() and self.runner.can_decode(path):
+                if not _linked(path) and path.is_file() and self.accepts(path):
                     batch.append(SourceFile(root, path.relative_to(root)))
         return batch
 
