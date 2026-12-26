@@ -1,5 +1,7 @@
 # FormatForge open implementation tickets
 
+See [end-to-end checks](../end_to_end_checks.md) for the integration checklists and run record.
+
 ## 2026-12-26 — Temporary output ownership (SO-4)
 - Type: question
 - Where: System Specification 11.2, Block 5 encoder and cleanup.
@@ -17,16 +19,11 @@
 ## 2026-12-26 — Verify names from preview through conversion
 - Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). The three consumers still need an end-to-end comparison.
 - When: Run once the GUI and conversion workers consume PlanRow (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).
-1. Use an isolated test batch with root files, two nested folders, repeated stems, missing ratings and 1,000 images in one folder. Include an existing output and a case-only name conflict.
-2. Start each policy from the same destination snapshot. Capture the live preview, every Dry run row and the worker's final relative paths. Confirm preview matches the first row and Dry run creates no folders or files.
-3. Check folder-first order, numbering from 001 per folder through 999 and 1000, unknown flags, original extensions in rename-only mode and selected extensions in conversion.
-4. Compare every written path with its planned row. Skip must preserve existing bytes, Rename must use the planned suffix, and Ask must wait for a decision. Record the choice and compare the resolved plan with disk.
-5. Introduce a late collision and redirect a subfolder through a junction after planning. Verify no overwrite or escape. Check source hashes and reconcile the Status totals with actual files.
-- Evidence: Save the three name lists, decisions and test results on Python 3.11 and 3.14. Pending GUI and worker integration.
+- Status: Pending. Run the [output names checklist](../end_to_end_checks.md#output-names) on both Python versions.
 
 ## 2026-12-05 — Check the creation-time warning in a real batch
 - Where: FR-20 and SO-3, worker and Status tab integration.
-- Check: Force a creation-time write failure after verification. Confirm the output stays intact, the converted count increases, the failed count stays at zero, and the same file-specific warning appears in the log and Status tab. Confirm the batch continues to the next file.
+- Check: Run the [creation-time warning checklist](../end_to_end_checks.md#creation-time-warning) on both Python versions.
 - Status: pending worker and Status tab integration. The copier warning is covered by a unit test.
 
 ## 2026-12-04 — NVENC AVIF lossless is unavailable on the test machine

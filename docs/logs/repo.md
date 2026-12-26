@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 18:58 — feat/scanning-output-planning — docs(repo): centralise end-to-end checks
+- Files: docs/end_to_end_checks.md, AGENTS.md, docs/logs/open_tickets.md, docs/logs/repo.md
+- What changed: Moved the FR-72 and SO-3 checklists into [end-to-end checks](../end_to_end_checks.md) and linked them from the routing map and open tickets.
+- Why: Keep procedures and run evidence together while tickets track status.
+- Tests: Documentation review and local Markdown link checks.
+- Known issues / follow-ups: Both checks await GUI and worker integration.
+
 ## 2026-12-26 18:54 — feat/scanning-output-planning — docs(repo): reconcile block 4 tickets
 - Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md
 - What changed: Recorded [push approval and verification](closed_tickets.md#2026-12-26--publish-the-block-4-follow-up). Restored the original questions as linked references in comms.md at the author's request.

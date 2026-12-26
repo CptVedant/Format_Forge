@@ -21,6 +21,7 @@ Never capture, read, move, click, or otherwise control the user's mouse, cursor,
 
 | If the task is about… | Read first | Then |
 | --- | --- | --- |
+| End-to-end verification | [End-to-end checks](docs/end_to_end_checks.md) | [Open tickets](docs/logs/open_tickets.md) |
 | What a feature must do | SRS section for the FR-/NFR- ID | Spec Section 5 class map |
 | Where a file or class belongs | Spec Sections 4 and 5 | Session 5 directive Sections 5–6 |
 | Layer boundaries or imports | Spec Section 3.2 | Session 5 directive Section 3 |
