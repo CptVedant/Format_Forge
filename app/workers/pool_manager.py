@@ -35,6 +35,13 @@ class WorkerPool:
         self.console: Queue[str] = Queue()
         self._lock = Lock()
         self._runner: FfmpegRunner | None = None
+        self._manager: Thread | None = None
+
+    @property
+    def running(self) -> bool:
+        """FR-84: a batch stays active through verified publication and cleanup."""
+        with self._lock:
+            return self._runner is not None
 
     def effective_count(self, tasks: tuple[ConversionTask, ...]) -> int:
         """FR-30, FR-32: allow sequential batches and cap active NVENC only."""
@@ -63,9 +70,17 @@ class WorkerPool:
             thread = Thread(target=self._run, args=(batch, count, encoder), name="batch-manager")
             try:
                 thread.start()
+                self._manager = thread
             except RuntimeError:
                 self._runner = None
                 raise
+
+    def wait(self) -> None:
+        """FR-39: at shutdown, wait for the journal and processes to finish."""
+        with self._lock:
+            thread = self._manager
+        if thread is not None:
+            thread.join()
 
     def cancel(self) -> None:
         """FR-39: only stop processes owned by this conversion batch."""

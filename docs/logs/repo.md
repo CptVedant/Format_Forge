@@ -1,5 +1,26 @@
 # Repository change log
 
+## 2026-12-26 20:51 — feat/core-controller — docs(repo): prepare backend review
+- Files: comms.md, docs/logs/repo.md
+- What changed: Added the [author review](../../comms.md#2026-12-26--backend-review-before-block-8) for Blocks 1 through 7. It links the requirements, merged PRs, local controller at 68f3b3a, worked example, tests, six open items and GUI acceptance checks.
+- Why: Session 5 sections 7, 12 and 13 require an author review before the frontend. A GitHub-only review of main would omit Block 7.
+- Checks: Compared the branch and remote refs, module logs, policy decisions, generated sample results and test sources. The initial link scan stopped at parentheses in a path and the first table check assumed a uniform column count across different tables. Encoded the path and validated widths per table. See the review for the last dual-interpreter results. Documentation only, no application suite rerun.
+- Follow-ups: Keep the review open in comms.md for the author's first response. Backend publication and the next block require approval. The documentation commit remains local.
+
+## 2026-12-26 — Session close
+- Branch: feat/core-controller, created from ddd2a64, the verified merge of PR #28. The Block 7 commit is titled feat(core): coordinate conversion batches.
+- Completed: Controller startup, import, validation, preview, Dry run, preflight, dispatch, cancel and shutdown. See [core](core.md) and [workers](workers.md) for the file lists and evidence.
+- Checks: 149 passed, zero failed and zero skipped on each of Python 3.11.18 and 3.14.2. Installed GPU detection took 1.06 seconds. Block 6 had no review comments or GitHub checks listed.
+- State: Block 7 is local pending author approval for publication. All session changes belong to this commit.
+- Resume: Stop at the backend review gate. The [GUI checks](../end_to_end_checks.md) await Block 8 approval. [Open tickets](open_tickets.md) include SO-6 format scope, photo tuning, metadata, NVENC lossless and integration checks. No unanswered questions in comms.md.
+
+## 2026-12-26 20:38 — feat/core-controller — feat(core): coordinate conversion batches
+- Files: docs/logs/repo.md and the paths in the [core](core.md) and [worker](workers.md) logs.
+- What changed: Fetched main, reviewed PR #28 and checked for an existing controller issue before opening #29. Kept the merged feature branch for reference.
+- Why: Follow the Session 5 build order and backend review gate.
+- Tests: Confirmed the merge parent, reviewed the branch changes and ran both interpreter suites. The staged whitespace check caught a blank line with spaces in tests/test_controller.py. Cleared the spaces and checked again.
+- Follow-ups: Review the controller before starting the GUI.
+
 ## 2026-12-26 — Session close
 - Branch: feat/workers-thumbnails, based on the merge of PR #23. Block 5 decisions and encoder implementation are in main. This session's worker and thumbnail changes are in the local commit titled feat(workers): run batches and load thumbnails.
 - Completed: Converted planned batches, exercised cancellation with a live process, fixed concurrent directory setup and verified the memory-only thumbnail cache. Both interpreter suites passed 125 tests each.

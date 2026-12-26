@@ -2,6 +2,7 @@
 
 import os
 import stat
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,6 +38,32 @@ class FileScanner:
     def __init__(self, runner: FfmpegRunner | None = None) -> None:
         self.runner = runner or FfmpegRunner()
 
+    def scan_inputs(self, paths: Iterable[Path]) -> list[SourceFile]:
+        """FR-52, FR-53: import individual files and folders once per path."""
+        batch: dict[Path, SourceFile] = {}
+        # A dropped file can also be part of a dropped folder. Scan outer
+        # folders first so the same file always retains its relative path.
+        folders = set()
+        files = []
+        for path in paths:
+            if _linked(path):
+                continue
+            if path.is_dir():
+                folders.add(path.resolve())
+            elif path.is_file():
+                files.append(path.resolve())
+        roots = []
+        for folder in sorted(folders, key=lambda item: (len(item.parts), item)):
+            if any(folder.is_relative_to(root) for root in roots):
+                continue
+            roots.append(folder)
+            for item in self.scan(folder):
+                batch[item.path] = item
+        for path in files:
+            if path not in batch and self.runner.can_decode(path):
+                batch[path] = SourceFile(path.parent, Path(path.name))
+        return list(batch.values())
+
     def scan(self, root: Path) -> list[SourceFile]:
         """Import real files only. Avoid junction cycles on Windows 3.11 too."""
         InputValidator.validate_source_folder(root)
@@ -65,10 +92,18 @@ def _linked(path: Path) -> bool:
 class FileRenamer:
     """Reserve planned names alongside existing directory entries."""
 
-    def __init__(self, folder: Path, subdirectories: set[str] | None = None) -> None:
+    def __init__(self, folder: Path, subdirectories: set[str] | None = None, *,
+                 listings: dict[Path, frozenset[str]] | None = None) -> None:
         self.taken = set(subdirectories or ())
-        if folder.exists():
-            self.taken.update(entry.name.casefold() for entry in folder.iterdir())
+        if listings is not None and folder in listings:
+            self.taken.update(listings[folder])
+        else:
+            if folder.exists() and not folder.is_dir():
+                raise ValueError(f"Output subfolder is blocked by an existing file: {folder}")
+            names = frozenset(entry.name.casefold() for entry in folder.iterdir()) if folder.exists() else frozenset()
+            if listings is not None:
+                listings[folder] = names
+            self.taken.update(names)
         self.next_suffix: dict[str, int] = {}
 
     def reserve(self, name: str, policy: str) -> tuple[str, str]:

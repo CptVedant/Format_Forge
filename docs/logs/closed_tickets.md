@@ -1,5 +1,11 @@
 # FormatForge closed ticket log
 
+## V1 EXIF scope
+
+- Date: 2026-12-26. Author response in comms_update_6.md, FR-15 and FR-100.
+- Decision: Target Make, Model and DateTimeOriginal. Attempt explicit copying once per output format. Preserve the SO-5 pixel transform and clear the orientation tag. Document unsupported tags and measured limitations. Individual format failures do not block release.
+- Status: Scope settled. Keep the [release verification ticket](open_tickets.md#2026-12-26--confirm-metadata-on-the-release-corpus) open until corpus results and both disclosures are recorded.
+
 ## 2026-12-26 — Thumbnail fallback approach (SO-6)
 - Where: FR-56, Specification 3.6. What should happen when Pillow cannot open a thumbnail?
 - Decision: The author approved one scaled frame in memory through the FFmpeg runner if required. Cap the frame size, set a timeout and show a neutral placeholder on failure or timeout. Cache per file. Keep the original eligible for conversion regardless of preview success.

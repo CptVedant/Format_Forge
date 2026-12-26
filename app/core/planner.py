@@ -1,7 +1,7 @@
 """Shared, read-only output plan for preview, Dry run and conversion (FR-72)."""
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -77,7 +77,9 @@ def _order(item: SourceFile) -> tuple[bool, str, str, str]:
 
 class OutputPlanner:
     @staticmethod
-    def plan(batch: Iterable[SourceFile], settings: Settings, destination: Path) -> list[PlanRow]:
+    def plan(batch: Iterable[SourceFile], settings: Settings, destination: Path, *,
+             decisions: Mapping[Path, str] | None = None,
+             listings: dict[Path, frozenset[str]] | None = None) -> list[PlanRow]:
         """Plan the entire batch before selecting the first row for preview."""
         extension = _EXTENSIONS.get(settings.output_format) if settings.output_format else None
         pattern = NamingPattern.parse(settings.naming_pattern)
@@ -107,13 +109,18 @@ class OutputPlanner:
             if folder not in folders:
                 if folder != destination and not is_inside_root(folder, destination):
                     raise ValueError(f"Unsafe output folder: {folder}")
-                folders[folder] = FileRenamer(folder, children.get(folder))
+                folders[folder] = FileRenamer(folder, children.get(folder), listings=listings)
             source_folder = item.path.parent
             counters[source_folder] = counters.get(source_folder, 0) + 1
             context = _context(item.path, counters[source_folder], tokens, today)
             missing = pattern.missing_fields(context)
             name = pattern.render(context) + (extension or item.path.suffix)
-            name, action = folders[folder].reserve(name, settings.existing_file_policy)
+            policy = settings.existing_file_policy
+            if policy == "Ask" and decisions and item.path in decisions:
+                policy = decisions[item.path]
+                if policy not in ("Skip", "Rename"):
+                    raise ValueError(f"Choose Skip or Rename for {item.path}.")
+            name, action = folders[folder].reserve(name, policy)
             output = folder / name
             if not is_inside_root(output, destination):
                 raise ValueError(f"Unsafe output path: {output}")
