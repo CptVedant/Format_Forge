@@ -2,12 +2,29 @@
 
 import os
 from pathlib import Path
+from typing import get_args
 
+from app.config.defaults import ExistingFilePolicy, OutputFormat, Settings
 from app.core.naming import NamingPattern
 
 
 class InputValidator:
     """Raise a field-specific ValueError for invalid settings."""
+
+    @classmethod
+    def validate_settings(cls, settings: Settings) -> None:
+        """FR-41, FR-42: check the entire job before planning any output."""
+        if settings.output_format is not None and settings.output_format not in get_args(OutputFormat):
+            raise ValueError("Output format must be JPEG, PNG, WebP, AVIF or rename only.")
+        if settings.existing_file_policy not in get_args(ExistingFilePolicy):
+            raise ValueError("Existing file policy must be Skip, Rename or Ask.")
+        cls.validate_worker_count(settings.worker_count)
+        cls.validate_quality(settings.quality)
+        cls.validate_effort(settings.compression_effort)
+        cls.validate_background(settings.jpeg_background)
+        if not isinstance(settings.naming_pattern, str):
+            raise ValueError("Enter a naming pattern.")
+        cls.validate_naming_pattern(settings.naming_pattern)
 
     @staticmethod
     def validate_quality(value: object) -> None:

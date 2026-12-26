@@ -60,7 +60,7 @@ class Encoder:
             result = self.runner.run([
                 "-nostdin", "-v", "error", "-f", "lavfi", "-i", "color=s=512x512",
                 "-frames:v", "1", "-c:v", "av1_nvenc", "-cq", "36", "-f", "null", "-",
-            ], timeout=30)
+            ], timeout=5)
             self.gpu_available = result.returncode == 0 and not result.stderr
         except (TimeoutExpired, FileNotFoundError):
             self.gpu_available = False

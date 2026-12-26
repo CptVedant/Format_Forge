@@ -1,6 +1,6 @@
 # FormatForge end-to-end checks
 
-Run these checks in an isolated Windows test environment once the GUI, controller and conversion workers are connected. Use a fresh copy of the fixtures for each run. Keep all files, including junction targets, inside the test workspace.
+Run these checks in an isolated Windows test environment once the GUI is connected to the controller and conversion workers. Use a fresh copy of the fixtures for each run. Keep all files, including junction targets, inside the test workspace.
 
 | Check | Python 3.11 | Python 3.14 | Tracking |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Run these checks in an isolated Windows test environment once the GUI, controlle
 
 ## Output names
 
-Backend evidence (2026-12-26): tests/test_pool_manager.py passed resolved rows to the real encoder. An existing file and a file added after planning both retained their original bytes, and the two unaffected rows used the planned destinations. Preview and Dry run parity await the controller and UI.
+Backend evidence (2026-12-26): tests/test_controller.py compares the asynchronous preview, Dry run and real worker output for Skip, Rename and resolved Ask. Tests include missing ratings, nested paths, an existing target, a late collision that invalidates review and an actual run across 999 and 1000 with the first 998 rows skipped. Planning created no folders and started no FFmpeg process. tests/test_pool_manager.py separately protects a file introduced after worker dispatch. The table above tracks the remaining GUI checks.
 
 FR-19, FR-35, FR-40, FR-70 through FR-72, FR-80 and FR-81. [Planner test results](logs/closed_tickets.md#2026-12-26--block-4-planner-checks)
 

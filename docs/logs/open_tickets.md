@@ -10,8 +10,8 @@ See [end-to-end checks](../end_to_end_checks.md) for the integration checklists 
 - Status: Deferred by the author in comms_update_5.md.
 
 ## 2026-12-26 — Verify names from preview through conversion
-- Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). Workers now consume planned rows. A late collision preserved the existing bytes while other rows converted. Full preview parity awaits the controller and GUI.
-- When: Run once the GUI and conversion workers consume PlanRow (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).
+- Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). Controller preview, Dry run and worker outputs matched on disk under Skip, Rename and Ask. The reviewed-plan check rejected a late collision. Verify the displayed fields and actions in the GUI.
+- When: Run when the GUI renders the controller plan (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).
 - Status: Pending. Run the [output names checklist](../end_to_end_checks.md#output-names) on both Python versions.
 
 ## 2026-12-05 — Check the creation-time warning in a real batch

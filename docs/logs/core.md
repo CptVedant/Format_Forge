@@ -1,5 +1,13 @@
 # Core change log
 
+## 2026-12-26 20:38 — feat/core-controller — feat(core): coordinate conversion batches
+- Files: app/core/controller.py, app/core/encoder.py, app/core/file_ops.py, app/core/planner.py, app/core/validator.py, tests/test_controller.py, docs/logs/core.md, docs/logs/open_tickets.md, docs/end_to_end_checks.md
+- What changed: Added AppController startup, tool status, background file and folder import, thumbnail requests, transparency checks, preset application and queued preview. Cached existing directory names separately from reservations. Dry run and conversion refresh listings, apply per-source Ask decisions in the planner and reject a changed reviewed plan before dispatch.
+- Why: Spec 6.1 through 6.7 and 13.4, FR-09, FR-22, FR-35, FR-37 through FR-42, FR-50, FR-52, FR-53, FR-58, FR-59, FR-63 and FR-72. Validate settings, source files, output containment and free space before writing. Use source bytes of non-skipped rows as a size estimate and require explicit confirmation if it exceeds free space.
+- Tests: 24 controller cases passed. Preview, Dry run and real paths matched under Skip, Rename and Ask. Tested missing fields, numbering through 1000, an existing file blocking a nested folder, a late collision, a low-space retry, overlapping imports and cancellation before dispatch. Real startup detected NVENC and loaded defaults in 1.06 seconds. Python 3.11.18 and 3.14.2 each passed all 149 tests with zero failures and zero skips.
+- Attempts: The first read-only specification query had a missing parenthesis. The corrected query returned the startup and conversion requirements. Probing now uses the five-second detection timeout.
+- Follow-ups: [UI parity checklist](../end_to_end_checks.md#output-names) and [release fixtures](open_tickets.md). Stored source sizes only approximate compressed output sizes. Pass the displayed rows as expected when starting a reviewed batch. Wait for backend review before Block 8.
+
 ## 2026-12-26 20:08 — feat/workers-thumbnails — feat(workers): run batches and load thumbnails
 - Files: app/core/encoder.py, app/core/external/ffmpeg_runner.py, app/core/output_check.py, app/core/thumbnails.py, tests/test_encoder.py, tests/test_output_check.py, tests/test_thumbnails.py, comms.md, docs/logs/closed_tickets.md, docs/logs/open_tickets.md, docs/logs/core.md, docs/end_to_end_checks.md
 - What changed: Serialized destination checks and folder creation inside the journal. Added cancellation during copy and before publication, queued FFmpeg diagnostics and a separate two-thread Pillow loader with orientation-aware previews, duplicate suppression, in-memory cache and placeholders.
