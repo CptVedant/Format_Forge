@@ -1,5 +1,19 @@
 # FormatForge open implementation tickets
 
+## 2026-12-26 — Temporary output ownership (SO-4)
+- Type: question
+- Where: System Specification 11.2, Block 5 encoder and cleanup.
+- Problem: Which temporary names may FormatForge remove after a crash?
+- Options: Use `photo.<unique-id>.ffpart.jpg` beside the target and clean up only abandoned files identified by the app's run log, after checking containment and ownership.
+- Status: open, awaiting author confirmation before implementing cleanup.
+
+## 2026-12-26 — Rotated output dimensions (SO-5)
+- Type: question
+- Where: System Specification 11.1, Block 5 output checks.
+- Problem: How should conversion and verification handle EXIF rotation?
+- Options: Apply orientation once to converted pixels, clear the rotation tag and compare displayed dimensions. Test 90°, 180° and 270° images. Rename-only copies retain their bytes.
+- Status: open, awaiting author confirmation before implementing orientation handling.
+
 ## 2026-12-26 — Verify names from preview through conversion
 - When: Run once the GUI and conversion workers consume PlanRow (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).
 1. Use an isolated test batch with root files, two nested folders, repeated stems, missing ratings and 1,000 images in one folder. Include an existing output and a case-only name conflict.

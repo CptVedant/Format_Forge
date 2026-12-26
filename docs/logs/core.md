@@ -1,5 +1,11 @@
 # Core change log
 
+## 2026-12-26 18:30 — feat/scanning-output-planning — record integration checks and encoder questions
+- Files: docs/logs/open_tickets.md, comms.md
+- What changed: Recorded the preview, Dry run and worker comparison plan from 5c0e380. Added the two questions raised at the Block 5 handoff to [open tickets](open_tickets.md).
+- Why: FR-72 needs end-to-end verification. SO-4 and SO-5 need author decisions on crash cleanup and orientation.
+- Tests: Documentation only. GUI and worker verification remains pending.
+
 ## 2026-12-26 18:10 — feat/scanning-output-planning — feat(core): scan images and plan output names
 - Files: app/core/file_ops.py, app/core/external/ffmpeg_runner.py, app/core/planner.py, tests/test_file_ops.py, tests/test_planner.py
 - What changed: Scan recursively with FFmpeg and preserve relative paths. Plan folder-local numbers, rename-only copies, conversion names, missing fields and Skip, Rename or Ask outcomes without writing files.

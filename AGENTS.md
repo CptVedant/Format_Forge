@@ -2,6 +2,9 @@
 
 ## Operating rules
 
+- Record author questions in `comms.md` when asking them in chat. Link pending decisions from the relevant module log and record the author's answer there when resolved.
+- Update the relevant change log in the same commit as each change. Include files, reasons, checks and results, failed attempts and follow-ups. Use `docs/logs/repo.md` for repository workflow changes.
+
 - Be direct and concise. Ask when a requirement is unclear, record conflicts in `comms.md`, and continue with unaffected work.
 - Write new tickets in `comms.md`. If a ticket remains unresolved after one message, move it to [the open ticket log](docs/logs/open_tickets.md). Move resolved items to [the closed ticket log](docs/logs/closed_tickets.md).
 - Report the checks you ran, their results, and any required checks you could not run.

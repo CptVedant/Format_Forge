@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 18:30 — feat/scanning-output-planning — clarify change and question tracking
+- Files: AGENTS.md, comms.md, docs/logs/open_tickets.md, docs/logs/core.md, docs/logs/repo.md
+- What changed: Made Session 5 sections 12 and 13 explicit in contributor instructions. The two unanswered questions from the prior message moved from comms.md to the open log under the one-message rule.
+- Why: The previous handoff asked both questions only in chat and omitted the module log entry for the integration checklist.
+- Checks: Compared the Block 4 commits with the logs and reviewed the Session 5 directive. The December 5 session close was committed separately in 34fd5bb.
+- Follow-up: Record the author's decisions in the closed ticket and core logs.
+
 ## 2026-12-05 — Session close
 - Completed and pushed Git setup (`16e7c21`), configuration (`2f9a620`), and naming and validation (`ba83703`) on their respective feature branches.
 - Verified 39 passing tests on Python 3.11.18 and 3.14.2 for the naming and validation branch.
