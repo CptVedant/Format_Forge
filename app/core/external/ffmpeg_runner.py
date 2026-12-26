@@ -5,6 +5,7 @@ import logging
 import subprocess
 from concurrent.futures import CancelledError
 from pathlib import Path
+from queue import Queue
 from threading import Lock
 
 from app.config.config_manager import get_app_dir
@@ -16,7 +17,9 @@ _logger = logging.getLogger(__name__)
 class FfmpegRunner:
     """Own all FFmpeg and FFprobe calls for one batch (FR-39, FR-46)."""
 
-    def __init__(self, executable: Path | str | None = None) -> None:
+    def __init__(self, executable: Path | str | None = None, *,
+                 console: Queue[str] | None = None) -> None:
+        self.console = console
         bundled = get_app_dir() / "ffmpeg" / "bin" / "ffmpeg.exe"
         self.executable = executable or (bundled if bundled.is_file() else "ffmpeg")
         self.probe_executable = Path(self.executable).with_name("ffprobe" + Path(self.executable).suffix)
@@ -24,6 +27,11 @@ class FfmpegRunner:
         self._lock = Lock()
         self._active: set[subprocess.Popen] = set()
         self._cancelled = False
+
+    def check_cancelled(self) -> None:
+        """FR-39: stop file-only work at the same boundaries as process work."""
+        if self._cancelled:
+            raise CancelledError()
 
     def terminate_all(self) -> None:
         """FR-39: stop this batch and prevent a retry after cancellation."""
@@ -38,13 +46,13 @@ class FfmpegRunner:
         """FR-46, NFR-14: execute local commands without a shell."""
         command = [str(self.probe_executable if probe else self.executable), *map(str, args)]
         with self._lock:
-            if self._cancelled:
-                raise CancelledError()
+            self.check_cancelled()
             process = subprocess.Popen(
                 command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             self._active.add(process)
+        stderr = b""
         try:
             try:
                 stdout, stderr = process.communicate(timeout=timeout)
@@ -55,10 +63,11 @@ class FfmpegRunner:
                 raise
             _logger.info("%s exit=%s %s", subprocess.list2cmdline(command), process.returncode,
                          (stderr or b"").decode("utf8", "replace"))
-            if self._cancelled:
-                raise CancelledError()
+            self.check_cancelled()
             return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
         finally:
+            if self.console is not None and stderr:
+                self.console.put(stderr.decode("utf8", "replace"))
             with self._lock:
                 self._active.discard(process)
 

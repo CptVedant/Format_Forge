@@ -150,10 +150,15 @@ class OutputJournal:
     def reserve(self, target: Path) -> Iterator[Path]:
         """SO-4: persist intent before exclusive creation, then record identity."""
         target = target.absolute()
-        self.check(target)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        self.directory.mkdir(parents=True, exist_ok=True)
+        # Windows can resolve a missing parent inconsistently during mkdir.
+        # Serialize setup only. Encodes and verification remain parallel.
         with self._startup:
+            self.check(target)
+            if target.exists() or target.is_symlink():
+                raise FileExistsError(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            self.check(target)
+            self.directory.mkdir(parents=True, exist_ok=True)
             if not self._recovered:
                 self.recover()
                 self._recovered = True

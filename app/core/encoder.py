@@ -2,7 +2,6 @@
 
 import logging
 import os
-import shutil
 from pathlib import Path
 from subprocess import TimeoutExpired
 
@@ -137,7 +136,11 @@ class Encoder:
     def encode_to_temp(self, source: Path, temp: Path, settings: Settings) -> None:
         """FR-34: encode into a reserved file and verify before publication."""
         if settings.output_format is None:
-            shutil.copyfile(source, temp)
+            # Keep a large rename-only copy interruptible (FR-39).
+            with source.open("rb") as original, temp.open("wb") as output:
+                while chunk := original.read(1024 * 1024):
+                    self.runner.check_cancelled()
+                    output.write(chunk)
             if not self.verifier.check_exit_and_size(0, temp) or not self.verifier.decode_ok(temp):
                 raise OutputError("The copied image could not be verified.")
             if self.verifier.dimensions(source) != self.verifier.dimensions(temp):
@@ -154,13 +157,12 @@ class Encoder:
     def convert(self, source: Path, target: Path, settings: Settings,
                 journal: OutputJournal) -> tuple[str, ...]:
         """Publish a resolved plan row without replacing an existing output."""
-        journal.check(target)
-        if target.exists() or target.is_symlink():
-            raise FileExistsError(target)
+        self.runner.check_cancelled()
         with journal.reserve(target) as temp:
             self.encode_to_temp(source, temp, settings)
             journal.check(target)
             journal.check_owned(temp)
+            self.runner.check_cancelled()
             if os.name == "nt":
                 temp.rename(target)
             else:
