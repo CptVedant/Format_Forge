@@ -1,5 +1,12 @@
 # FormatForge open implementation tickets
 
+## 2026-12-27 — OD-18 file drops
+- Where: FR-52, FR-53 and FR-07. [Dependency approved](closed_tickets.md#od-18-windows-drop-dependency) in comms_update_8.md.
+- [x] Block 8: Add tkinterdnd2 on Windows. Keep Add files and Add folder usable when native initialization fails. Show the empty drop zone and route picker and drop paths through the same controller import.
+- [x] Verify individual files, recursive folder drops and unavailable-extension fallback. Compare counts and relative folder groups with picker import, including Main folder.
+- [ ] Block 9: Verify tkinterdnd2 and its native libraries load in a clean Nuitka standalone installation. Exercise actual file and folder drops there.
+- Status: Block 8 verified with simulated drop data and withdrawn Tk windows. Clean standalone verification remains open.
+
 ## 2026-12-26 — Disk estimate on a constrained volume
 - FR-37. Author requests a real small drive trial before deciding a safety margin. [Simulation](../end_to_end_checks.md#photo-and-space-trial) showed a PNG larger than the available simulated space. No safety margin has been chosen.
 - Repeat on a disposable small volume. Record actual free bytes, estimate, target size, warning, abort and cleanup for copies and expanded formats. Do not fill a working drive.
@@ -25,12 +32,8 @@ See [end-to-end checks](../end_to_end_checks.md) for the integration checklists 
 ## 2026-12-26 — Verify names from preview through conversion
 - Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). Controller preview, Dry run and worker outputs matched on disk under Skip, Rename and Ask. The reviewed-plan check rejected a late collision. Verify the displayed fields and actions in the GUI.
 - When: Run when the GUI renders the controller plan (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).
-- Status: Pending. Run the [output names checklist](../end_to_end_checks.md#output-names) on both Python versions.
-
-## 2026-12-05 — Check the creation-time warning in a real batch
-- Where: FR-20 and SO-3, worker and Status tab integration.
-- Check: Run the [creation-time warning checklist](../end_to_end_checks.md#creation-time-warning) on both Python versions.
-- Status: Worker test passed. A forced first-file warning appeared in the log and converted event and both files counted as converted. Verify the Status tab when connected.
+- GUI evidence: [First hidden-window review](gui.md) covered Ask to Rename, source and existing-file preservation, and JPEG output. Still check live preview, all displayed rows, remaining policies, junction changes and totals.
+- Status: Partially verified. Run the [output names checklist](../end_to_end_checks.md#output-names) on both Python versions.
 
 ## 2026-12-26 — Confirm metadata on the release corpus
 - Where: FR-15, FR-100, Specification 11.4 and 13.2.

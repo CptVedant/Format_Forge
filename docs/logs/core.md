@@ -1,5 +1,9 @@
 # Core change log
 
+## 2026-12-27 00:15 — feat/gui — expose naming fields and asynchronous review
+- Files: app/core/controller.py and tests/test_gui.py. Keep registry access and refreshed directory scans behind the controller. Snapshot settings and decisions before submitting work.
+- Checks: 166 passed per interpreter including review and conflict resolution. The first GUI construction failure and remaining manual checks are in [GUI](gui.md).
+
 ## 2026-12-26 23:49 — feat/heif-input — fix(core): preserve decoded AVIF pixels
 - Files: app/core/controller.py, app/core/planner.py, app/core/encoder.py, tests/test_controller.py, tests/test_encoder.py, tests/manual/test_nvenc_lossless_manual.py, comms.md, docs/end_to_end_checks.md, docs/logs/closed_tickets.md, docs/logs/open_tickets.md, docs/logs/core.md
 - What changed: Archived the author decisions from files_fix.zip. Compare collision file identity on reviewed plans and require reviewed rows with Ask answers. Use libaom RGB for AVIF 100 and compare decoded 8-bit RGB or RGBA before publishing. Use stream quality for WebP. Integrated an opt-in NVENC diagnostic through FfmpegRunner. The application never attempts experimental lossless hardware settings.

@@ -1,5 +1,46 @@
 # Repository change log
 
+## 2026-12-27 — feat/gui — feat(gui): add desktop batch review and conversion
+- Checked remote main and confirmed feat/gui was free. Reviewed 32 staged files including the GUI tests, controller, dependency pins, decision archive and logs. The sandbox DNS lookup failed, then direct Git access verified the remote. GUI issues #32 through #51 were created before committing. Author approved push and PR. Merge remains separate.
+- Checks: staged whitespace check passed. Both Python suites passed 168 tests each. Follow up on the clean Windows package in Block 9.
+
+## 2026-12-27 — feat/gui — Windows file and folder drops
+- Session close. Added tkinterdnd2 0.7.0 to requirements.txt for Windows and installed it in both virtual environments. See [GUI log](gui.md). Actual clean Nuitka package drop testing remains in Block 9.
+- Python 3.11 passed 168 tests. Python 3.14 passed 168 tests. No failures or skips.
+
+## 2026-12-27 00:35 — feat/gui — docs(gui): record file drop approval
+- Files: comms.md, docs/gui_handoff.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/gui.md, docs/logs/repo.md
+- What changed: Recorded [OD-18 approval](closed_tickets.md#od-18-windows-drop-dependency) from comms_update_8.md. Supersedes the earlier pending package decision.
+- Why: FR-52 and FR-53 require drag and drop with picker fallback and controller-owned folder scanning.
+- Checks: Verified the decision and tracked the remaining [GUI and packaging checks](open_tickets.md#2026-12-27--od-18-file-drops). Documentation only. No test suite rerun.
+- Follow-ups: Verify file, folder and unavailable-extension cases in Block 8 and native loading on a clean standalone build in Block 9.
+
+## 2026-12-27 00:27 — feat/gui — docs(gui): close verified warning delivery
+- Files: docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/end_to_end_checks.md, docs/logs/gui.md, docs/logs/repo.md
+- What changed: Closed [SO-3 integration](closed_tickets.md#2026-12-05--check-the-creation-time-warning-in-a-real-batch) and recorded partial GUI name evidence. The picker still uses unrestricted file selection and the metadata disclosure is generic.
+- Why: FR-20 requires warning parity without a failed count. Keep the full name and release checks open until the remaining cases pass.
+- Tests: One isolated two-file withdrawn-window integration passed on each of Python 3.11.18 and 3.14.2. Tested actual GUI widgets and outputs using a temporary test harness. No desktop interaction or application changes.
+- Follow-ups: [Open checks](open_tickets.md).
+
+## 2026-12-27 00:18 — feat/gui — docs(repo): reconcile decision inbox
+- Files: comms.md, docs/backend_review.md, docs/gui_handoff.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/repo.md, docs/logs/gui.md
+- What changed: Archived four answered entries together, linked their decisions from the closed log and moved pending OD-18 to the open log. Kept the six previous follow-ups.
+- Why: Keep the author inbox for new questions without losing the worked example, evidence or review history.
+- Checks: Compared the original entries and ticket headings and checked local references. Documentation only.
+- Follow-ups: [File drops](open_tickets.md#2026-12-27--od-18-file-drops) still need an author answer.
+
+## 2026-12-27 00:15 — feat/gui — Block 8 session close
+- Verified PR #31 at the fetched main tip and created feat/gui. Carried the later local handoff forward. Added the GUI dependency to requirements.txt and installed it in both test environments.
+- The sandbox denied hard links and junctions (164 passed, two denied). Full runs with disposable filesystem fixtures passed 166 on Python 3.11 and 166 on 3.14. The pip-free 3.11 environment used pip from the project environment with --python.
+- GitHub CLI unavailable. GitHub issue search found controller #29 and no existing GUI modules. GUI edits await issue linkage and local commits. See [GUI review](gui.md) and [core changes](core.md). Publication, merge and packaging await author approval.
+
+## 2026-12-26 23:57 — feat/heif-input — docs(repo): hand off GUI integration
+- Files: docs/gui_handoff.md, docs/logs/repo.md
+- What changed: Prepared the [Block 8 handoff](../gui_handoff.md) after the author chose a separate GUI session. Linked the current references, author decisions, preflight contract, queue fields, build order and acceptance evidence.
+- Why: The remote main snapshot at ed968be includes PR #30. PR #31 contains the HEIF and encoder work at ec27ffd. Verify the base before GUI work.
+- Checks: Verified branch, PR and main refs, source signatures, dependency availability and relative document links. CustomTkinter was missing in the development environment. Documentation only. Last backend runs passed 164 tests on each required interpreter.
+- Follow-ups: Keep this local handoff available when switching branches. GUI integration is approved. No new dependency, publication or merge was performed.
+
 ## 2026-12-26 23:49 — feat/heif-input — fix(core): preserve decoded AVIF pixels
 - Files: docs/logs/repo.md and the [core review changes](core.md).
 - What changed: Adapted the supplied test to the existing runner and isolated it under tests/manual. Logged the review answers without committing the original archive or photograph.
@@ -16,7 +57,7 @@
 
 ## 2026-12-26 20:51 — feat/core-controller — docs(repo): prepare backend review
 - Files: comms.md, docs/logs/repo.md
-- What changed: Added the [author review](../../comms.md#2026-12-26--backend-review-before-block-8) for Blocks 1 through 7. It links the requirements, merged PRs, local controller at 68f3b3a, worked example, tests, six open items and GUI acceptance checks.
+- What changed: Added the [author review](../backend_review.md#2026-12-26--backend-review-before-block-8) for Blocks 1 through 7. It links the requirements, merged PRs, local controller at 68f3b3a, worked example, tests, six open items and GUI acceptance checks.
 - Why: Session 5 sections 7, 12 and 13 require an author review before the frontend. A GitHub-only review of main would omit Block 7.
 - Checks: Compared the branch and remote refs, module logs, policy decisions, generated sample results and test sources. The initial link scan stopped at parentheses in a path and the first table check assumed a uniform column count across different tables. Encoded the path and validated widths per table. See the review for the last dual-interpreter results. Documentation only, no application suite rerun.
 - Follow-ups: Keep the review open in comms.md for the author's first response. Backend publication and the next block require approval. The documentation commit remains local.

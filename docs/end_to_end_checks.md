@@ -5,7 +5,7 @@ Run these checks in an isolated Windows test environment once the GUI is connect
 | Check | Python 3.11 | Python 3.14 | Tracking |
 | --- | --- | --- | --- |
 | [Output names](#output-names) | Pending | Pending | [FR-72 ticket](logs/open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion) |
-| [Creation-time warning](#creation-time-warning) | Pending | Pending | [SO-3 follow-up](logs/open_tickets.md#2026-12-05--check-the-creation-time-warning-in-a-real-batch) |
+| [Creation-time warning](#creation-time-warning) | Passed | Passed | [SO-3 follow-up](logs/closed_tickets.md#2026-12-05--check-the-creation-time-warning-in-a-real-batch) |
 | [Crash recovery](#crash-recovery) | Pending | Pending | [SO-4](logs/closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) |
 | [Photo orientation](#photo-orientation) | Pending | Pending | [SO-5](logs/closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) |
 | [Worker cancellation and parallel output](#worker-cancellation-and-parallel-output) | Pending | Pending | FR-30, FR-39, FR-90 |
@@ -27,13 +27,13 @@ FR-19, FR-35, FR-40, FR-70 through FR-72, FR-80 and FR-81. [Planner test results
 
 ## Creation-time warning
 
-Backend evidence (2026-12-26): tests/test_pool_manager.py forced a creation-time failure only for the first of two files. Both converted. The log and first converted event contained the same warning, and the second event had no warning. Repeat through the Status tab.
+Backend evidence (2026-12-26): tests/test_pool_manager.py forced a creation-time failure only for the first of two files. Both converted. The log and first converted event contained the same warning, and the second event had no warning. The Status tab check passed on both interpreters. See the run record.
 
 FR-20 and [SO-3 decision](logs/closed_tickets.md#2026-12-05--creation-time-failure-policy-so-3)
 
-- [ ] Convert at least two images. Force only the first creation-time write to fail after output verification.
-- [ ] Confirm the first image stays intact and the next file converts. For two otherwise successful inputs, expect two converted and zero failed.
-- [ ] Compare the log and Status tab. Both must identify the same file and creation-time warning.
+- [x] Convert at least two images. Force only the first creation-time write to fail after output verification.
+- [x] Confirm the first image stays intact and the next file converts. For two otherwise successful inputs, expect two converted and zero failed.
+- [x] Compare the log and Status tab. Both must identify the same file and creation-time warning.
 
 ## Crash recovery
 
@@ -135,3 +135,5 @@ The controller estimated 749,298 bytes. With mocked free space of 512 KiB, the w
 ### Manual NVENC lossless test
 
 Use the isolated [hardware test](../tests/manual/test_nvenc_lossless_manual.py) on the GPU machine. Follow the PowerShell command in its header. It uses the application runner, an experimental encoder recipe and no CPU fallback. Keep the reported diagnostic or both RGB hashes. This tests hardware capability separately from the production CPU path.
+| 2026-12-27 | feat/gui working tree | 3.11.18 | Creation-time warning, two PNG files | Passed | Withdrawn Tk batch, first write denied. Both decoded, two converted, zero failed. First Status warning matched the log. Second row clear. |
+| 2026-12-27 | feat/gui working tree | 3.14.2 | Creation-time warning, two PNG files | Passed | Withdrawn Tk batch, first write denied. Both decoded, two converted, zero failed. First Status warning matched the log. Second row clear. |
