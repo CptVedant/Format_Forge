@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 23:49 — feat/heif-input — fix(core): preserve decoded AVIF pixels
+- Files: docs/logs/repo.md and the [core review changes](core.md).
+- What changed: Adapted the supplied test to the existing runner and isolated it under tests/manual. Logged the review answers without committing the original archive or photograph.
+- Why: Keep device-specific diagnostics outside automated runs. The test builds from the GPU command and replaces only its codec controls. The shipping maximum-quality command stays CPU-only.
+- Tests: Python 3.11.18 and 3.14.2 each passed 164 tests. Verified opt-in discovery separately. Did not execute the deferred hardware probe. Checked the staged patch for whitespace and private files.
+- Follow-ups: Changes local on the unmerged HEIF feature branch pending publication approval. GUI approval is recorded separately.
+
 ## 2026-12-26 23:32 — feat/heif-input — feat(core): decode HEIC and HEIF inputs
 - Files: requirements.txt, docs/logs/repo.md. See [core](core.md) for code and fixtures.
 - What changed: Verified PR #30 merged into main. Started feat/heif-input there and added pillow-heif 1.9.0 to both test environments using binary wheels.

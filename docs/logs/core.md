@@ -1,5 +1,13 @@
 # Core change log
 
+## 2026-12-26 23:49 — feat/heif-input — fix(core): preserve decoded AVIF pixels
+- Files: app/core/controller.py, app/core/planner.py, app/core/encoder.py, tests/test_controller.py, tests/test_encoder.py, tests/manual/test_nvenc_lossless_manual.py, comms.md, docs/end_to_end_checks.md, docs/logs/closed_tickets.md, docs/logs/open_tickets.md, docs/logs/core.md
+- What changed: Archived the author decisions from files_fix.zip. Compare collision file identity on reviewed plans and require reviewed rows with Ask answers. Use libaom RGB for AVIF 100 and compare decoded 8-bit RGB or RGBA before publishing. Use stream quality for WebP. Integrated an opt-in NVENC diagnostic through FfmpegRunner. The application never attempts experimental lossless hardware settings.
+- Why: FR-13, FR-35, FR-37, FR-72, SO-1. The previous YUV-only test missed RGB rounding. The supplied sunset fixture exposed identical WebP bytes at five requested levels. [Measured results](../end_to_end_checks.md#photo-and-space-trial) include the fix, photo evidence and constrained-space simulation.
+- Attempts: Native SVT preserved YUV but changed RGB. The first disk fixture used a nested destination and was correctly refused. Moved the output beside the source and repeated with mocked free space. No actual disk was filled.
+- Tests: 164 passed on Python 3.11.18 and 164 on 3.14.2, no failures or skips. Hardware probe collected zero tests by default and one when enabled in collection-only mode. Verified colour, alpha, preset differences, late collisions, and the original photo hash.
+- Follow-ups: [Open checks](open_tickets.md) include real constrained storage, GPU evidence, broader quality data, metadata and phone originals. [Author acceptance](closed_tickets.md#backend-acceptance-and-launch-behaviour) permits GUI work.
+
 ## 2026-12-26 23:32 — feat/heif-input — feat(core): decode HEIC and HEIF inputs
 - Files: app/core/__init__.py, app/core/file_ops.py, app/core/encoder.py, app/core/output_check.py, app/core/external/ffmpeg_runner.py, tests/test_file_ops.py, requirements.txt, comms.md, docs/logs/core.md, docs/logs/closed_tickets.md, docs/logs/open_tickets.md, docs/end_to_end_checks.md
 - What changed: Recorded the [author answer](closed_tickets.md#v1-input-formats-so-6) from comms_update_7.md. Registered pillow-heif before opening inputs. Pipe normalized primary-frame pixels to FFmpeg and read tags from the original. Use Pillow to verify rename-only HEIF copies. Exclude deferred and vector suffixes.

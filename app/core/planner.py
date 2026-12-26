@@ -32,6 +32,8 @@ class PlanRow:
     collision: bool
     result: Literal["ready", "skip", "rename", "ask", "flagged"]
     missing_fields: tuple[str, ...]
+    # FR-35: an unchanged conflict name can refer to a replaced file.
+    reviewed_identity: tuple[int, int, int, int] | None = None
 
     @property
     def flagged(self) -> bool:
@@ -120,6 +122,7 @@ class OutputPlanner:
                 policy = decisions[item.path]
                 if policy not in ("Skip", "Rename"):
                     raise ValueError(f"Choose Skip or Rename for {item.path}.")
+            original = folder / name
             name, action = folders[folder].reserve(name, policy)
             output = folder / name
             if not is_inside_root(output, destination):
@@ -127,5 +130,9 @@ class OutputPlanner:
             collision = action != "ready"
             if missing and not collision:
                 action = "flagged"
-            rows.append(PlanRow(item.path, relative.parent, output, collision, action, missing))
+            identity = None
+            if collision and original.exists():
+                info = original.lstat()
+                identity = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+            rows.append(PlanRow(item.path, relative.parent, output, collision, action, missing, identity))
         return rows

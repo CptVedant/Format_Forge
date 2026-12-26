@@ -154,23 +154,16 @@ def test_encoder_detect_unavailable_cpu_selected() -> None:
 def test_maximum_encoder_real_decode(tmp_path: Path, fmt: str) -> None:
     """FR-13, FR-74: explicit lossless mode preserves the codec input."""
     source = tmp_path / "gradient.png"
-    image = Image.linear_gradient("L").convert("RGB")
+    image = Image.new("RGB", (257, 129))
+    image.putdata([(x % 256, y % 256, x * y % 256) for y in range(129) for x in range(257)])
     image.save(source)
     target = tmp_path / "out" / ("image." + fmt.lower())
     settings = Settings(output_format=fmt, quality=100, compression_effort=9)
     encoder = Encoder()
     encoder.convert(source, target, settings, OutputJournal(target.parent, tmp_path))
-    if fmt == "AVIF":
-        # Check native YUV samples, independently of RGB conversion rounding.
-        def raw(path: Path) -> bytes:
-            result = encoder.runner.run(["-v", "error", "-i", path, "-pix_fmt", "yuv444p",
-                                         "-f", "rawvideo", "-"])
-            assert result.returncode == 0 and result.stdout
-            return result.stdout
-        assert raw(source) == raw(target)
-    else:
-        with Image.open(target) as result:
-            assert image.tobytes() == result.convert("RGB").tobytes()
+    with Image.open(target) as result:
+        assert result.size == image.size
+        assert result.convert("RGB").tobytes() == image.tobytes()
 
 
 def test_encoder_failure_cleanup_and_retry_message(photo: Path) -> None:
@@ -199,3 +192,38 @@ def test_detect_hardware_and_retry_real_file(tmp_path: Path) -> None:
     assert ("av1_nvenc" in command) == detected
     with Image.open(target) as result:
         assert result.convert("RGB").getpixel((0, 0))[2] > 200
+
+
+def test_webp_preset_quality_changes_decoded_image(tmp_path: Path) -> None:
+    """FR-13: the converter must apply the selected level, not only accept the option."""
+    image = Image.new("RGB", (257, 129))
+    image.putdata([(x % 256, y % 256, (x * y) % 256) for y in range(129) for x in range(257)])
+    source = tmp_path / "sample.png"
+    image.save(source)
+    root = tmp_path / "results"
+    encoder = Encoder()
+    journal = OutputJournal(root, tmp_path)
+    pixels = []
+    for level in (70, 75, 80):
+        target = root / f"{level}.webp"
+        encoder.convert(source, target, Settings(output_format="WebP", quality=level), journal)
+        with Image.open(target) as result:
+            pixels.append(result.convert("RGB").tobytes())
+    assert len(set(pixels)) == 3
+
+
+def test_cpu_avif_100_preserves_rgba_even_on_gpu_machine(tmp_path: Path) -> None:
+    """FR-13: test the real application route at maximum quality with alpha."""
+    source = tmp_path / "mask.png"
+    image = Image.new("RGBA", (128, 128), (15, 149, 207, 193))
+    image.paste((200, 21, 7, 37), (0, 0, 60, 80))
+    image.save(source)
+    target = tmp_path / "out" / "mask.avif"
+    encoder = Encoder()
+    encoder.gpu_available = True
+    with patch.object(encoder.runner, "run", wraps=encoder.runner.run) as calls:
+        encoder.convert(source, target, Settings(output_format="AVIF", quality=100),
+                        OutputJournal(target.parent, tmp_path))
+    assert all("av1_nvenc" not in call.args[0] for call in calls.call_args_list)
+    with Image.open(target) as result:
+        assert result.convert("RGBA").tobytes() == image.tobytes()

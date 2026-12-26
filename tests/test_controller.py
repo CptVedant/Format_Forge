@@ -280,7 +280,8 @@ def test_ask_skip_and_no_work_avoid_disk_warning(controller, batch, tmp_path):
     original.write_bytes(b"keep")
     answers = {batch[0].path: "Skip"}
     with patch("app.core.controller.shutil.disk_usage", side_effect=AssertionError("All skipped")):
-        worker = controller.start_run(batch[:1], options, output, decisions=answers).result(5)
+        reviewed = controller.start_dry_run(batch[:1], options, output, decisions=answers)
+        worker = controller.start_run(batch[:1], options, output, decisions=answers, expected=reviewed).result(5)
     assert worker.finished.get(timeout=5).skipped == 1
     assert original.read_bytes() == b"keep"
 
@@ -315,3 +316,16 @@ def test_controller_shuts_down_active_run(controller, batch, tmp_path):
     assert not list(output.rglob("*.*"))
     with pytest.raises(RuntimeError):
         controller.start_run(batch, Settings(), output)
+
+
+def test_replaced_collision_forces_second_review(controller, batch, tmp_path):
+    """FR-35, FR-72: an unchanged Skip name cannot mask a replaced file."""
+    target = tmp_path / "destination"
+    target.mkdir()
+    existing = target / batch[0].relative
+    existing.write_bytes(b"first")
+    dry = controller.start_dry_run(batch[:1], Settings(), target)
+    existing.write_bytes(b"different contents")
+    with pytest.raises(ValueError, match="plan changed"):
+        controller.start_run(batch[:1], Settings(), target, expected=dry).result(10)
+    assert existing.read_bytes() == b"different contents"

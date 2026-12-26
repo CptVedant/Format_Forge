@@ -197,6 +197,8 @@ class AppController:
         if stop.is_set():
             raise CancelledError()
         rows = self.start_dry_run(files, settings, destination, decisions=answers)
+        if shown is None and answers:
+            raise ValueError("Review the resolved Dry run before converting with Ask decisions.")
         if shown is not None and tuple(rows) != shown:
             raise ValueError("The plan changed. Review the updated Dry run before converting.")
         tasks = [ConversionTask.from_row(row, settings) for row in rows]

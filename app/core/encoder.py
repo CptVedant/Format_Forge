@@ -36,7 +36,9 @@ def codec_options(settings: Settings, gpu: bool = False) -> list[str]:
         scale = 31 - round((quality - 1) * 29 / 99)
         return ["-c:v", "mjpeg", "-q:v", str(scale), "-pix_fmt", "yuvj444p"]
     if fmt == "WebP":
-        options = ["-c:v", "libwebp", "-quality", str(quality)]
+        # The pinned build accepted -quality but produced identical bytes
+        # across the tested range. The stream quality control varied correctly.
+        options = ["-c:v", "libwebp", "-q:v", str(quality)]
         if quality == 100:
             options += ["-lossless", "1"]
         return options
@@ -44,9 +46,11 @@ def codec_options(settings: Settings, gpu: bool = False) -> list[str]:
         level = str(63 - round((quality - 1) * 62 / 99))
         if gpu and quality < 100:
             return ["-c:v", "av1_nvenc", "-pix_fmt", "yuv420p", "-rc", "vbr", "-cq", level, "-b:v", "0"]
-        options = ["-c:v", "libsvtav1", "-preset", "8", "-pix_fmt", "yuv444p"]
         if quality == 100:
-            return options + ["-svtav1-params", "lossless=1"]
+            # RGB -> YUV rounding is irreversible even with a lossless codec.
+            return ["-c:v", "libaom-av1", "-pix_fmt", "gbrp", "-colorspace", "rgb",
+                    "-color_range", "pc", "-crf", "0", "-cpu-used", "8", "-aom-params", "lossless=1"]
+        options = ["-c:v", "libsvtav1", "-preset", "8", "-pix_fmt", "yuv444p"]
         return options + ["-crf", level]
     raise ValueError("Select a supported conversion format.")
 
@@ -76,7 +80,8 @@ class Encoder:
                       gpu: bool = False, size: tuple[int, int] | None = None) -> list[str | Path]:
         """SO-5: rotate pixels once before applying any requested dimensions."""
         filters = []
-        use_pipe = needs_pillow_decode(source)
+        # Compare at the same RGB boundary as the viewer, including JPEG decoding.
+        use_pipe = needs_pillow_decode(source) or (settings.output_format == "AVIF" and settings.quality == 100)
         transform = None if use_pipe else _ROTATIONS.get(orientation(source))
         if transform:
             filters.append(transform)
@@ -144,6 +149,13 @@ class Encoder:
             result = self.runner.run(args)
         if result.returncode:
             raise OutputError(self.translate_error(result.stderr.decode("utf8", "replace")))
+        if settings.output_format == "AVIF" and settings.quality == 100:
+            # This verifies the published 8-bit pixels, not only an intermediate plane.
+            with Image.open(source) as original, Image.open(temp) as decoded:
+                mode = "RGBA" if has_transparency(source) else "RGB"
+                expected = ImageOps.exif_transpose(original).convert(mode)
+                if decoded.size != expected.size or decoded.convert(mode).tobytes() != expected.tobytes():
+                    raise OutputError("The CPU AVIF lossless check failed. Choose PNG to keep exact pixels.")
         if settings.output_format != "AVIF":
             copy_camera_fields(source, temp, settings.output_format)
         self.verifier.verify(source, temp, result.returncode)

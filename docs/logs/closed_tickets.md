@@ -1,5 +1,20 @@
 # FormatForge closed ticket log
 
+## Backend acceptance and launch behaviour
+
+- Date: 2026-12-26. Author answers in files_fix.zip, comms.md.
+- Q1: Launch with a same-format copy, Skip, and one worker. Built-in presets remain readily available.
+- Q2: The nested-folder example and numbering are approved. Recheck reviewed outputs and require another Dry run after changes. Never overwrite silently. The controller compares reviewed rows and conflict identities (device, file ID, size and modification time).
+- Q4: Low-space confirmation, timestamp warnings, cancellation totals and recovery rules are accepted. Creation-time warnings count as converted and must be visible in Status.
+- Fields: Use real backend values only. Rating, colour labels, categories and frame fields render as unknown. Keep the fields visible and describe them as unavailable.
+- Q5: The backend is accepted for GUI work. The [release items](open_tickets.md) remain independent of this approval.
+
+## CPU lossless AVIF at quality 100
+
+- Where: SO-1, FR-13, FR-74 and Spec Section 10. Author decision in files_fix.zip.
+- Implementation: Use libaom-av1 in full-range planar RGB with lossless enabled. Decode and compare every RGB or RGBA byte and displayed dimensions before publication, even on an NVENC machine. The guarantee concerns the normalized 8-bit frame. It excludes high-bit-depth source precision, raw compressed bytes and arbitrary metadata.
+- Evidence: The earlier SVT native YUV fixture passed but coloured RGB changed. The 257 by 129 colour test, transparency test and supplied JPEG passed the revised CPU path. [Separate hardware check](open_tickets.md) remains open.
+
 ## V1 input formats (SO-6)
 - Author answer in comms_update_7.md, 2026-12-26. Support Pillow-readable images including JPEG, PNG, GIF, BMP, TIFF, WebP and AVIF, plus HEIC/HEIF through pillow-heif.
 - V2: CR2/CR3, NEF and ARW via rawpy, JPEG XL and JPEG XR. Outside scope: SVG and CDR.
