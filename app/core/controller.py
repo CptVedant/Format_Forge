@@ -5,6 +5,7 @@ from collections.abc import Iterable, Mapping
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from pathlib import Path
+from app.core.naming import FieldRegistry
 from threading import Event, Lock
 
 from app.config.config_manager import ConfigManager, get_runtime_dir
@@ -169,6 +170,14 @@ class AppController:
         """Spec 6.3: run metadata and directory lookups off the event loop."""
         return self._executor.submit(self.build_plan, tuple(batch), replace(settings), destination,
                                      decisions=dict(decisions or {}))
+
+    @staticmethod
+    def naming_fields():
+        return FieldRegistry.groups()
+
+    def dry_run_async(self, batch, settings, destination, *, decisions=None):
+        return self._executor.submit(self.start_dry_run, tuple(batch), replace(settings),
+                                     destination, decisions=dict(decisions or {}))
 
     def start_run(self, batch: Iterable[SourceFile], settings: Settings, destination: Path, *,
                   decisions: Mapping[Path, str] | None = None, allow_low_space: bool = False,

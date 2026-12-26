@@ -1,8 +1,19 @@
 # FormatForge closed ticket log
 
+## OD-18 Windows drop dependency
+- Date: 2026-12-27. Author decision in comms_update_8.md, FR-52 and FR-53.
+- Decision: Approve tkinterdnd2 for Windows. Retain both pickers even if the extension fails. The controller owns scanning and validation for both input methods.
+- Follow-up: [Block 8 GUI tests and Block 9 packaging](open_tickets.md#2026-12-27--od-18-file-drops) remain open until verified.
+
+## 2026-12-05 — Check the creation-time warning in a real batch
+- Closed 2026-12-27. FR-20 and SO-3, worker and Status tab integration.
+- Evidence: [Real batch warning](../end_to_end_checks.md#creation-time-warning). Forced the creation-time write to fail on a.png only. Both PNGs decoded, both counted as converted, zero failed. The first Status detail matched the warning log verbatim and b.png had no warning.
+- Checks: Passed on Python 3.11.18 and 3.14.2 in withdrawn Tk windows. Author accepted the warning policy in the backend review.
+
 ## Backend acceptance and launch behaviour
 
-- Date: 2026-12-26. Author answers in files_fix.zip, comms.md.
+- [Archived author response](../backend_review.md#2026-12-26--backend-review-before-block-8).
+- Date: 2026-12-26. Author answers in files_fix.zip, [review archive](../backend_review.md).
 - Q1: Launch with a same-format copy, Skip, and one worker. Built-in presets remain readily available.
 - Q2: The nested-folder example and numbering are approved. Recheck reviewed outputs and require another Dry run after changes. Never overwrite silently. The controller compares reviewed rows and conflict identities (device, file ID, size and modification time).
 - Q4: Low-space confirmation, timestamp warnings, cancellation totals and recovery rules are accepted. Creation-time warnings count as converted and must be visible in Status.
@@ -16,12 +27,15 @@
 - Evidence: The earlier SVT native YUV fixture passed but coloured RGB changed. The 257 by 129 colour test, transparency test and supplied JPEG passed the revised CPU path. [Separate hardware check](open_tickets.md) remains open.
 
 ## V1 input formats (SO-6)
+
+- [Archived author response](../backend_review.md#2026-12-26--v1-input-formats-so-6-follow-up).
 - Author answer in comms_update_7.md, 2026-12-26. Support Pillow-readable images including JPEG, PNG, GIF, BMP, TIFF, WebP and AVIF, plus HEIC/HEIF through pillow-heif.
 - V2: CR2/CR3, NEF and ARW via rawpy, JPEG XL and JPEG XR. Outside scope: SVG and CDR.
 - Status: Format scope resolved. Keep the FFmpeg preview fallback deferred. See the [release follow-up](open_tickets.md#2026-12-26--validate-heic-and-heif-release-samples).
 
 ## V1 EXIF scope
 
+- [Archived author response](../backend_review.md#2026-12-26--metadata-preservation-by-format-fr-15-fr-100).
 - Date: 2026-12-26. Author response in comms_update_6.md, FR-15 and FR-100.
 - Decision: Target Make, Model and DateTimeOriginal. Attempt explicit copying once per output format. Preserve the SO-5 pixel transform and clear the orientation tag. Document unsupported tags and measured limitations. Individual format failures do not block release.
 - Status: Scope settled. Keep the [release verification ticket](open_tickets.md#2026-12-26--confirm-metadata-on-the-release-corpus) open until corpus results and both disclosures are recorded.
