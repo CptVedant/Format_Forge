@@ -1,5 +1,19 @@
 # Repository change log
 
+## 2026-12-26 23:49 — feat/heif-input — fix(core): preserve decoded AVIF pixels
+- Files: docs/logs/repo.md and the [core review changes](core.md).
+- What changed: Adapted the supplied test to the existing runner and isolated it under tests/manual. Logged the review answers without committing the original archive or photograph.
+- Why: Keep device-specific diagnostics outside automated runs. The test builds from the GPU command and replaces only its codec controls. The shipping maximum-quality command stays CPU-only.
+- Tests: Python 3.11.18 and 3.14.2 each passed 164 tests. Verified opt-in discovery separately. Did not execute the deferred hardware probe. Checked the staged patch for whitespace and private files.
+- Follow-ups: Changes local on the unmerged HEIF feature branch pending publication approval. GUI approval is recorded separately.
+
+## 2026-12-26 23:32 — feat/heif-input — feat(core): decode HEIC and HEIF inputs
+- Files: requirements.txt, docs/logs/repo.md. See [core](core.md) for code and fixtures.
+- What changed: Verified PR #30 merged into main. Started feat/heif-input there and added pillow-heif 1.9.0 to both test environments using binary wheels.
+- Why: Author approval in comms_update_7.md, SO-6.
+- Tests: The Python 3.11 environment lacked pip. Used the development pip with the target interpreter option. Both imports succeeded and both full suites passed 161 tests.
+- Follow-ups: Block 9 must collect the plugin and native libraries for Nuitka and test on a clean machine.
+
 ## 2026-12-26 20:51 — feat/core-controller — docs(repo): prepare backend review
 - Files: comms.md, docs/logs/repo.md
 - What changed: Added the [author review](../../comms.md#2026-12-26--backend-review-before-block-8) for Blocks 1 through 7. It links the requirements, merged PRs, local controller at 68f3b3a, worked example, tests, six open items and GUI acceptance checks.
@@ -25,7 +39,7 @@
 - Branch: feat/workers-thumbnails, based on the merge of PR #23. Block 5 decisions and encoder implementation are in main. This session's worker and thumbnail changes are in the local commit titled feat(workers): run batches and load thumbnails.
 - Completed: Converted planned batches, exercised cancellation with a live process, fixed concurrent directory setup and verified the memory-only thumbnail cache. Both interpreter suites passed 125 tests each.
 - Local state: Changes are included in this local commit. Publication awaits approval.
-- Resume: Review [SO-6 scope](open_tickets.md#2026-12-26--thumbnail-format-scope-so-6) and [integration checks](../end_to_end_checks.md). Block 7 controller work awaits approval. No unanswered entries in comms.md.
+- Resume: Review [SO-6 scope](closed_tickets.md#v1-input-formats-so-6) and [integration checks](../end_to_end_checks.md). Block 7 controller work awaits approval. No unanswered entries in comms.md.
 
 ## 2026-12-26 20:08 — feat/workers-thumbnails — feat(workers): run batches and load thumbnails
 - Files: docs/logs/repo.md. See [workers](workers.md) and [core](core.md) for implementation paths.

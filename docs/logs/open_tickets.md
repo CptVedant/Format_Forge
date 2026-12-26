@@ -1,13 +1,26 @@
 # FormatForge open implementation tickets
 
+## 2026-12-26 — Disk estimate on a constrained volume
+- FR-37. Author requests a real small drive trial before deciding a safety margin. [Simulation](../end_to_end_checks.md#photo-and-space-trial) showed a PNG larger than the available simulated space. No safety margin has been chosen.
+- Repeat on a disposable small volume. Record actual free bytes, estimate, target size, warning, abort and cleanup for copies and expanded formats. Do not fill a working drive.
+
+## 2026-12-26 — Hardware AVIF lossless diagnostic
+- SO-1. The author wants [CPU lossless](closed_tickets.md#cpu-lossless-avif-at-quality-100) now and [the opt-in GPU test](../../tests/manual/test_nvenc_lossless_manual.py) later. The original lossless attempt reported no capable device. The suspected driver cause remains unproven.
+- Run on the intended RTX machine with the opt-in variable in the test header. Save command, FFmpeg and driver versions, exit and stderr or decoded RGB hashes. Keep CPU as the application route.
+
+## 2026-12-26 — Confirm Balanced and compression choices
+- FR-13 and OD-1. [Photo trial](../end_to_end_checks.md#photo-and-space-trial) recorded size, time, error and visual comparisons. The installed WebP encoder ignored the old quality option. The corrected stream option produced distinct images.
+- Keep Balanced 75 and presets provisional. Compare portraits, foliage and low-light textures before final tuning. The author supplied one sunset fixture. No original photo is stored in Git.
+
 See [end-to-end checks](../end_to_end_checks.md) for the integration checklists and run record.
 
-## 2026-12-26 — Thumbnail format scope (SO-6)
-- Where: FR-56, System Specification 3.6. See the [approved approach](closed_tickets.md#2026-12-26--thumbnail-fallback-approach-so-6).
-- Outstanding: Which required v1 inputs, if any, need a decoder outside Pillow? The author will decide whether to enable the FFmpeg route once the format list is known.
-- Revisit: When a required image opens in FFmpeg and fails in Pillow, record the format and a reproducible fixture here. Wait for author confirmation before adding frame extraction.
-- Current behavior: Two Pillow threads, in-memory previews and a neutral placeholder. Preview failure leaves the original eligible for conversion.
-- Status: Deferred by the author in comms_update_5.md.
+## 2026-12-26 — Validate HEIC and HEIF release samples
+- Where: FR-15, FR-56, FR-100 and [SO-6](closed_tickets.md#v1-input-formats-so-6).
+- Evidence: [Synthetic HEIC results](../end_to_end_checks.md#metadata-by-format) include oriented pixels and camera tags. No difficult-file HEIC or HEIF samples were present in the checkout.
+- Follow-up: Test original camera files, grid images, EXIF and container rotation and representative colour profiles. Record source and reopened fields in the matrix. Keep the FFmpeg thumbnail fallback deferred.
+- Block 8: Expose the supported photo inputs only. Hide RAW, JPEG XL and JPEG XR. Exclude SVG and CDR.
+- Block 9: Include pillow-heif and its native libraries in the Nuitka standalone distribution. Verify decoding and previews on a clean installation.
+- Status: Open for corpus and integration evidence.
 
 ## 2026-12-26 — Verify names from preview through conversion
 - Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). Controller preview, Dry run and worker outputs matched on disk under Skip, Rename and Ask. The reviewed-plan check rejected a late collision. Verify the displayed fields and actions in the GUI.
@@ -26,17 +39,4 @@ See [end-to-end checks](../end_to_end_checks.md) for the integration checklists 
 - [x] Tried explicit copying for all four formats. Retained displayed geometry and cleared the orientation tag.
 - [ ] Record reopened tag values against the difficult-file corpus before publishing any claims. Include missing tags and failures by format.
 - [ ] State supported tags and limits per format in both the UI and README. Document other tags as unsupported. Close after recording the results and disclosures. A format-specific failure does not block shipment.
-- Status: open
-
-## 2026-12-04 — NVENC AVIF lossless is unavailable on the test machine
-- Where: SO-1 and System Specification Section 10.
-- Observed: AV1 NVENC encoded a 512 × 512 AVIF at CQ 36. With `-tune lossless -rc constqp -qp 0`, the same image failed with `No capable devices found`.
-- Author update (2026-12-05): The local GPU driver is the suspected cause. Driver investigation is deferred while backend work continues.
-- Follow-up: The [CPU route](closed_tickets.md#2026-12-26--encoder-mappings-and-cpu-retry) passed. Revisit hardware lossless only when the deferred driver investigation resumes.
-- Status: open
-
-## 2026-12-04 — Quality tuning and encoder implementation
-- Where: SRS FR-13 and FR-74, OD-1. System Specification Section 10, SO-1.
-- Observed: WebP quality 100 needs `-lossless 1` and CPU AVIF needs `-svtav1-params lossless=1` for exact decoded pixels in the tested formats.
-- Follow-up: The [mappings and lossless tests](closed_tickets.md#2026-12-26--encoder-mappings-and-cpu-retry) passed. Confirm Balanced 75 and the compression presets with representative photos when available.
 - Status: open

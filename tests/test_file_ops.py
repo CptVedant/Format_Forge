@@ -62,3 +62,76 @@ def test_inside_root_traversal_rejected(tmp_path):
     assert is_inside_root(root / "旅行" / "a.jpg", root)
     assert not is_inside_root(root / ".." / "outside" / "a.jpg", root)
     assert not is_inside_root(root, root)
+
+
+@pytest.mark.parametrize("suffix", [".HEIC", ".heif"])
+def test_heif_input_preserves_camera_and_orientation(tmp_path: Path, suffix: str) -> None:
+    """FR-15, FR-56, FR-100, SO-6: import, preview, copy and convert actual HEVC."""
+    from app.config.defaults import Settings
+    from app.core.encoder import Encoder
+    from app.core.exif_utils import camera_fields
+    from app.core.output_check import OutputJournal
+    from app.core.thumbnails import ThumbnailLoader
+
+    folder = tmp_path / "photos"
+    folder.mkdir()
+    source = folder / ("portrait" + suffix)
+    tags = Image.Exif()
+    tags[274] = 6
+    tags[271] = "Test camera"
+    tags[272] = "Model B"
+    tags[34665] = {36867: "2024:08:11 19:30:45"}
+    image = Image.new("RGB", (128, 64), "red")
+    image.paste("blue", (0, 0, 64, 64))
+    image.save(source, format="HEIF", exif=tags.tobytes())
+    original = source.read_bytes()
+    assert [item.path for item in FileScanner().scan(folder)] == [source]
+    assert FileScanner().scan_inputs([source])[0].path == source
+    loader = ThumbnailLoader()
+    try:
+        loader.request(source)
+        preview = loader.results.get(timeout=5)
+        assert not preview.placeholder and preview.image.size == (64, 128)
+    finally:
+        loader.close()
+    root = tmp_path / "converted"
+    journal = OutputJournal(root, tmp_path)
+    encoder = Encoder()
+    copy = root / ("original" + suffix)
+    encoder.convert(source, copy, Settings(), journal)
+    assert copy.read_bytes() == original
+    for fmt, ext in (("JPEG", "jpg"), ("PNG", "png"), ("WebP", "webp"), ("AVIF", "avif")):
+        target = root / ("result." + ext)
+        encoder.convert(source, target, Settings(output_format=fmt), journal)
+        with Image.open(target) as decoded:
+            assert decoded.size == (64, 128)
+            assert 274 not in decoded.getexif()
+            assert decoded.convert("RGB").getpixel((20, 20))[2] > 200
+        if fmt != "AVIF":
+            assert camera_fields(target) == {271: "Test camera", 272: "Model B", 36867: "2024:08:11 19:30:45"}
+    assert source.read_bytes() == original
+
+
+def test_scan_deferred_and_excluded_inputs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """SO-6: reject v2 and vector paths even when a decoder accepts their contents."""
+    for extension in ("cr2", "CR3", "arw", "nef", "jxl", "jxr", "hdp", "svg", "cdr"):
+        Image.new("RGB", (10, 10)).save(tmp_path / ("sample." + extension), format="PNG")
+    scanner = FileScanner()
+    monkeypatch.setattr(scanner.runner, "can_decode", lambda path: True)
+    assert scanner.scan(tmp_path) == []
+    assert scanner.scan_inputs(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("fmt", ["JPEG", "PNG", "GIF", "BMP", "TIFF", "WEBP", "AVIF"])
+def test_v1_pillow_formats_import(tmp_path: Path, fmt: str) -> None:
+    """SO-6: exercise the v1 raster set through actual input discovery."""
+    path = tmp_path / ("fixture." + fmt.lower())
+    Image.new("RGB", (96, 64), "orange").save(path, format=fmt)
+    assert FileScanner().scan_inputs([path])[0].path == path
+
+
+def test_invalid_heic_is_ignored(tmp_path: Path) -> None:
+    """SO-6: a truncated HEIC alone cannot qualify as an image."""
+    path = tmp_path / "bad.heic"
+    path.write_bytes(b"bad file")
+    assert not FileScanner().scan_inputs([path])

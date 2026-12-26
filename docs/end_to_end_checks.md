@@ -53,6 +53,21 @@ Backend evidence (2026-12-26): tests/test_encoder.py checked all eight EXIF valu
 
 ## Metadata by format
 
+### Generated HEIC and HEIF inputs
+
+SO-6, 2026-12-26. A generated HEVC primary image used 128 x 64 pixels, orientation 6, Make Test camera, Model Model B and DateTimeOriginal 2024:08:11 19:30:45. Both suffixes went through scanning, Pillow preview, byte-identical rename-only copying and conversion. The reopened HEIC trial gave the following results.
+
+| Destination | Make | Model | DateTimeOriginal | Display and orientation |
+| --- | --- | --- | --- | --- |
+| JPEG | Test camera | Model B | 2024:08:11 19:30:45 | 64 x 128, cleared |
+| PNG | Test camera | Model B | 2024:08:11 19:30:45 | 64 x 128, cleared |
+| WebP | Test camera | Model B | 2024:08:11 19:30:45 | 64 x 128, cleared |
+| AVIF | absent | absent | absent | 64 x 128, cleared |
+
+[Release-corpus evidence](logs/open_tickets.md#2026-12-26--validate-heic-and-heif-release-samples) remains pending. Check a phone original with container rotation, a mirrored image, a grid and a missing-tag sample. Verify the standalone build includes the pillow-heif native binaries. Preview extraction via FFmpeg stays deferred.
+
+### Generated JPEG input
+
 FR-15 and FR-100. **Development evidence only.** Release-corpus validation remains [open](logs/open_tickets.md). Before the explicit copy pass, only PNG retained Make from the generated JPEG with Orientation 6. The initial test did not measure Model or DateTimeOriginal.
 
 On 2026-12-26, tests/test_encoder.py used a 128 x 64 JPEG with Orientation 6. The encoder passed `-map_metadata 0` and applied the v1 copy attempt. Reopened values below are from the local build, not a format guarantee. A dash means the tag was absent.
@@ -80,7 +95,7 @@ FR-30 to FR-33, FR-39, FR-84, FR-90 and Specification 13.3. Leave the default at
 
 ## Thumbnail review
 
-FR-54, FR-56, [SO-6 scope](logs/open_tickets.md#2026-12-26--thumbnail-format-scope-so-6).
+FR-54, FR-56, [SO-6 scope](logs/open_tickets.md#2026-12-26--validate-heic-and-heif-release-samples).
 
 - [ ] Import an EXIF portrait, a supported image with a misleading extension, a file Pillow cannot open and two folders with the same basename. Check the tile, filename, format and group for each.
 - [ ] Verify that a failed preview shows the placeholder and leaves the conversion row available. Reimport after changing a file to check cache invalidation. Close the app and confirm no thumbnail artifacts were written.
@@ -92,3 +107,31 @@ Add one row per check and interpreter. Save the preview, Dry run rows, final pat
 
 | Date | Commit | Python version | Check and policy | Result | Evidence or ticket |
 | --- | --- | --- | --- | --- | --- |
+
+## Photo and space trial
+
+2026-12-26. One author-supplied backlit landscape JPEG, 1886 x 1415, 749,298 bytes. Measurements used a temporary copy, CPU conversion, verification and publication. The original SHA-256 was unchanged. No photo or derived image is tracked. Times are single local observations, not performance targets. PSNR compares reopened 8-bit RGB against the Pillow decode of the input. JPEG decoder differences also contribute to this metric.
+
+| Setting | Bytes | Seconds | RGB PSNR dB |
+| --- | ---: | ---: | ---: |
+| JPEG 75 | 87,636 | 0.469 | 39.30 |
+| WebP 70 | 62,990 | 0.768 | 39.54 |
+| WebP 75 | 70,516 | 0.783 | 39.83 |
+| WebP 80 | 93,032 | 0.772 | 40.54 |
+| AVIF 45 | 54,284 | 0.871 | 40.51 |
+| AVIF 75 | 216,814 | 0.917 | 44.77 |
+| AVIF 100 CPU | 2,950,719 | 5.217 | exact |
+
+Visual comparison at matching crop sizes: WebP 70 softened fine ripples, showed a horizontal step in the darkest area and reduced the smoothness of the sky. WebP 80 kept more shadow texture. AVIF 45 smoothed fine water detail but retained the silhouette. The clipped sun was present in the original. Keep the current settings provisionally. One image does not settle the release presets.
+
+The old WebP quality option produced identical bytes at 45, 70, 75, 80 and 95. The stream option -q:v produced five distinct files. tests/test_encoder.py verifies distinct decoded pixels at 70, 75 and 80.
+
+### Disk estimate (FR-37)
+
+The controller estimated 749,298 bytes. With mocked free space of 512 KiB, the warning blocked dispatch before folder creation. With 1 MiB reported, both conversions started. Actual WebP 75 used 70,516 bytes and PNG used 2,168,024 bytes. PNG would exceed that reported capacity by 1,119,448 bytes. The output drive actually had sufficient space. This demonstrates a missed warning, not a real drive-full result.
+
+- [ ] Repeat using a disposable small drive with measured free space. Check that a rejected warning creates nothing and insufficient space leaves no partial image. Record the result before selecting a margin.
+
+### Manual NVENC lossless test
+
+Use the isolated [hardware test](../tests/manual/test_nvenc_lossless_manual.py) on the GPU machine. Follow the PowerShell command in its header. It uses the application runner, an experimental encoder recipe and no CPU fallback. Keep the reported diagnostic or both RGB hashes. This tests hardware capability separately from the production CPU path.

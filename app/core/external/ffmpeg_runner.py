@@ -42,20 +42,23 @@ class FfmpegRunner:
                     process.kill()
 
     def run(self, args: list[str | Path], *, probe: bool = False,
-            timeout: float = 300) -> subprocess.CompletedProcess:
+            timeout: float = 300, input_data: bytes | None = None) -> subprocess.CompletedProcess:
         """FR-46, NFR-14: execute local commands without a shell."""
         command = [str(self.probe_executable if probe else self.executable), *map(str, args)]
         with self._lock:
             self.check_cancelled()
             process = subprocess.Popen(
-                command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                command, stdin=subprocess.PIPE if input_data is not None else subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             self._active.add(process)
         stderr = b""
         try:
             try:
-                stdout, stderr = process.communicate(timeout=timeout)
+                if input_data is None:
+                    stdout, stderr = process.communicate(timeout=timeout)
+                else:
+                    stdout, stderr = process.communicate(input=input_data, timeout=timeout)
             except subprocess.TimeoutExpired:
                 process.kill()
                 stdout, stderr = process.communicate()
