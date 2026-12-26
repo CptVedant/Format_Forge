@@ -1,5 +1,21 @@
 # FormatForge closed ticket log
 
+## 2026-12-26 — Encoder mappings and CPU retry
+- Where: FR-09 through FR-14, FR-74, SO-1 and OD-1. Spec Section 10.
+- Verified: Quality 1–100 maps to JPEG 31–2, WebP 1–100 and AVIF 63–1. PNG uses effort 0–9. WebP 100 requests lossless. AVIF 100 bypasses NVENC and uses SVT lossless. Native decoded YUV samples matched on the grayscale fixture. This check excludes RGB conversion rounding.
+- Evidence: tests/test_encoder.py exercises a hardware probe, forced device failure with a real CPU retry and high-quality decode comparisons. Both suites passed. Manual NVENC detection succeeded and small GPU failures retried successfully on CPU.
+- Follow-up: [Photo tuning and the deferred NVENC driver investigation](open_tickets.md) remain open.
+
+## 2026-12-26 — Temporary output ownership (SO-4)
+- Where: System Specification 11.2. Which temporary files may FormatForge remove after a crash?
+- Author's answer: Approved as proposed. Use `photo.<unique-id>.ffpart.jpg` beside the final output, and clean up only files the run log marks as abandoned. Write the run log entry before creating the temporary file.
+- Status: Resolved by the author. Backend tests passed with a terminated child process. [Full restart checks](../end_to_end_checks.md#crash-recovery) await integration.
+
+## 2026-12-26 — Rotated output dimensions (SO-5)
+- Where: System Specification 11.1. How should conversion and verification handle EXIF orientation?
+- Author's answer: Approved with the displayed-size route. Apply the EXIF orientation to the pixels, clear the rotation tag, and report the displayed dimensions. Do not keep the raw stored size with the tag, since WebP and AVIF viewers don't apply it consistently. Read the orientation tag before resizing so the displayed dimensions are correct.
+- Status: Resolved by the author. Backend tests covered all eight orientations and resizing. [GUI checks](../end_to_end_checks.md#photo-orientation) await integration.
+
 ## 2026-12-26 — Publish the Block 4 follow-up
 - Where: [PR #18](https://github.com/CptVedant/Format_Forge/pull/18), feat/scanning-output-planning.
 - Decision: The author approved pushing bfd6ebe and 19a5875 to the existing branch.

@@ -1,30 +1,77 @@
 """FFmpeg image discovery for recursive imports (FR-07)."""
 
 import json
+import logging
 import subprocess
+from concurrent.futures import CancelledError
 from pathlib import Path
+from threading import Lock
 
 from app.config.config_manager import get_app_dir
 
 
+_logger = logging.getLogger(__name__)
+
+
 class FfmpegRunner:
-    """Keep the decoder invocation outside file traversal."""
+    """Own all FFmpeg and FFprobe calls for one batch (FR-39, FR-46)."""
 
     def __init__(self, executable: Path | str | None = None) -> None:
         bundled = get_app_dir() / "ffmpeg" / "bin" / "ffmpeg.exe"
         self.executable = executable or (bundled if bundled.is_file() else "ffmpeg")
         self.probe_executable = Path(self.executable).with_name("ffprobe" + Path(self.executable).suffix)
 
+        self._lock = Lock()
+        self._active: set[subprocess.Popen] = set()
+        self._cancelled = False
+
+    def terminate_all(self) -> None:
+        """FR-39: stop this batch and prevent a retry after cancellation."""
+        with self._lock:
+            self._cancelled = True
+            for process in self._active:
+                if process.poll() is None:
+                    process.kill()
+
+    def run(self, args: list[str | Path], *, probe: bool = False,
+            timeout: float = 300) -> subprocess.CompletedProcess:
+        """FR-46, NFR-14: execute local commands without a shell."""
+        command = [str(self.probe_executable if probe else self.executable), *map(str, args)]
+        with self._lock:
+            if self._cancelled:
+                raise CancelledError()
+            process = subprocess.Popen(
+                command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            self._active.add(process)
+        try:
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                stdout, stderr = process.communicate()
+                _logger.error("Timeout %s exit=%s %s", command, process.returncode, stderr)
+                raise
+            _logger.info("%s exit=%s %s", subprocess.list2cmdline(command), process.returncode,
+                         (stderr or b"").decode("utf8", "replace"))
+            if self._cancelled:
+                raise CancelledError()
+            return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+        finally:
+            with self._lock:
+                self._active.discard(process)
+
     def probe(self, path: Path) -> dict:
         """Read local stream information without relying on the filename."""
-        result = subprocess.run(
+        result = self.run(
             [
-                self.probe_executable, "-v", "error", "-protocol_whitelist", "file",
+                "-v", "error", "-protocol_whitelist", "file",
                 "-read_intervals", "%+#2", "-count_packets",
-                "-show_entries", "stream=codec_type,nb_read_packets:format=format_name",
+                "-show_entries", "stream=codec_type,nb_read_packets,width,height:stream_side_data=rotation:format=format_name",
                 "-of", "json", path.resolve(),
             ],
-            capture_output=True, timeout=30, check=False,
+            probe=True, timeout=30,
         )
         return json.loads(result.stdout) if result.returncode == 0 else {}
 
@@ -42,13 +89,13 @@ class FfmpegRunner:
                 if any(stream.get("nb_read_packets") == "2" for stream in streams):
                     return False
             # TIFF and other offset-based formats need seekable input.
-            result = subprocess.run(
+            result = self.run(
                 [
-                    self.executable, "-nostdin", "-v", "error", "-xerror",
+                    "-nostdin", "-v", "error", "-xerror",
                     "-protocol_whitelist", "file", "-i", path.resolve(),
                     "-map", "0:v:0", "-frames:v", "1", "-f", "framemd5", "-",
                 ],
-                capture_output=True, timeout=30, check=False,
+                timeout=30,
             )
         except (subprocess.TimeoutExpired, json.JSONDecodeError):
             return False

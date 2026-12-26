@@ -1,8 +1,23 @@
 # Core change log
 
+## 2026-12-26 19:44 — feat/core-encoding — feat(core): encode and verify image outputs
+- Files: app/core/encoder.py, app/core/external/ffmpeg_runner.py, app/core/output_check.py, app/core/transparency.py, app/core/logging_setup.py, tests/test_encoder.py, tests/test_ffmpeg_runner.py, tests/test_output_check.py, tests/test_transparency.py, tests/test_logging_setup.py, docs/end_to_end_checks.md, docs/logs/core.md, docs/logs/repo.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md
+- What changed: Added native quality mapping, real NVENC detection, CPU retry, JPEG backgrounds, AVIF masks, cancellation and rotating diagnostics. Log temporary ownership before creation, recover abandoned files, verify decoding and displayed size before publication and copy timestamps.
+- Why: FR-09 through FR-15, FR-20, FR-34 through FR-36, FR-39, FR-40, FR-46, FR-47, FR-73 through FR-78 and FR-100. Applied [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5).
+- Attempts: FFmpeg retained stale PNG rotation. Replaced only the eXIf chunk. The first journal test read the locked byte and failed on Windows. The test now reads after the lock. Initial GPU AVIF failed to reopen in Pillow until the colour stream used YUV 4:2:0. SVT could not emit a monochrome mask. A separate libaom mask with explicit colour space passed the rotated alpha test.
+- Tests: 109 passed, zero failed and zero skipped on each of Python 3.11.18 and 3.14.2 using installed FFmpeg. Tested a real process crash, NVENC availability, forced CPU retry, invalid output, cancellation, all eight EXIF orientations and four output formats. Large asymmetric WebP and AVIF fixtures reopened correctly.
+- Known issues / follow-ups: [Metadata matrix](../end_to_end_checks.md#metadata-by-format), [photo tuning and hardware lossless](open_tickets.md). No photo corpus in the repository. GUI and worker checks remain pending.
+
+## 2026-12-26 19:15 — docs/block-5-decisions — docs(core): record output safety decisions
+- Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md, docs/end_to_end_checks.md
+- What changed: [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) requires logging the unique sibling path before creation and cleaning only logged abandoned files. [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) requires reading orientation before resizing, applying it to pixels, clearing the tag and reporting displayed dimensions.
+- Why: Protect unrelated files during recovery and prevent double rotation during conversion.
+- Tests: Compared the decisions with the author's comms_update_4.md and reviewed ticket links.
+- Known issues / follow-ups: [Crash recovery](../end_to_end_checks.md#crash-recovery) and [orientation](../end_to_end_checks.md#photo-orientation) await implementation.
+
 ## 2026-12-26 18:54 — feat/scanning-output-planning — docs(repo): reconcile block 4 tickets
 - Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md
-- What changed: Backfilled [SO-4](../../comms.md#2026-12-26--temporary-files-so-4) and [SO-5](../../comms.md#2026-12-26--rotated-photos-so-5) from chat. Archived the verified planner checks and retained the [integration checklist](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
+- What changed: Backfilled [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) from chat. Archived the verified planner checks and retained the [integration checklist](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
 - Why: FR-72 requires verification after the GUI and workers connect. Both encoder proposals still need an author decision.
 - Tests: Reviewed the existing test evidence and ticket history. Documentation only.
 - Known issues / follow-ups: Record each answer here and move its ticket to the closed log.
@@ -19,7 +34,7 @@
 - What changed: Recorded the preview, Dry run and worker comparison plan from 5c0e380. Added the two questions raised at the Block 5 handoff to [open tickets](open_tickets.md).
 - Why: FR-72 needs end-to-end verification. SO-4 and SO-5 need author decisions on crash cleanup and orientation.
 - Tests: Documentation only. GUI and worker verification remains pending.
-- Known issues / follow-ups: [SO-4](open_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](open_tickets.md#2026-12-26--rotated-output-dimensions-so-5). Both were entered directly in the open log after the first response.
+- Known issues / follow-ups: [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5). Both were entered directly in the open log after the first response.
 
 ## 2026-12-26 18:21 — feat/scanning-output-planning — docs(core): record planner integration checks
 - Files: docs/logs/open_tickets.md
