@@ -53,14 +53,21 @@ Backend evidence (2026-12-26): tests/test_encoder.py checked all eight EXIF valu
 
 ## Metadata by format
 
-FR-15 and FR-100. On 2026-12-26 the installed FFmpeg build received `-map_metadata 0` for a generated JPEG with EXIF Make and Orientation 6. The decoder reopened all four outputs. Repeat with the release corpus and record each additional tag by source and destination format.
+FR-15 and FR-100. **Development evidence only.** Release-corpus validation remains [open](logs/open_tickets.md). Before the explicit copy pass, only PNG retained Make from the generated JPEG with Orientation 6. The initial test did not measure Model or DateTimeOriginal.
 
-| Converted output | EXIF Make | Orientation | Displayed dimensions |
-| --- | --- | --- | --- |
-| JPEG | Dropped | Cleared | Correct |
-| PNG | Preserved | Cleared | Correct |
-| WebP | Dropped | Cleared | Correct |
-| AVIF | Dropped | Cleared | Correct |
+On 2026-12-26, tests/test_encoder.py used a 128 x 64 JPEG with Orientation 6. The encoder passed `-map_metadata 0` and applied the v1 copy attempt. Reopened values below are from the local build, not a format guarantee. A dash means the tag was absent.
+
+| Output | Make | Model | DateTimeOriginal (EXIF sub-IFD) | Orientation | Display size |
+| --- | --- | --- | --- | --- | --- |
+| JPEG | Test camera | Model B | 2024:08:11 19:30:45 | Cleared | 64 x 128 |
+| PNG | Test camera | Model B | 2024:08:11 19:30:45 | Cleared | 64 x 128 |
+| WebP | Test camera | Model B | 2024:08:11 19:30:45 | Cleared | 64 x 128 |
+| AVIF | - | - | - | Cleared | 64 x 128 |
+
+JPEG, PNG and WebP use container metadata updates without a second image encode. The installed AVIF muxer dropped the three explicit FFmpeg metadata arguments. Keep the verified AVIF and disclose the limit. Rename-only copies retain the source bytes.
+
+- [ ] Before publishing claims, repeat with the difficult-file corpus, including missing fields and rotated inputs. Record source and reopened values, build ID, encoder and file identifiers.
+- [ ] Record the per-format limits in the UI and README. Mark other tags as unsupported for preservation. Link both disclosures and the corpus evidence before closing the ticket.
 
 ## Worker cancellation and parallel output
 

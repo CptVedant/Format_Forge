@@ -37,3 +37,20 @@ def test_exif_reader_missing_source_raises(tmp_path: Path) -> None:
     """FR-17: report the missing source when even file status is unavailable."""
     with pytest.raises(FileNotFoundError):
         ExifReader.get_date_taken(tmp_path / "missing.jpg")
+
+
+def test_camera_fields_missing_tag_no_fabrication(tmp_path: Path) -> None:
+    """FR-15: unrelated EXIF and file times cannot supply a missing capture date."""
+    from app.core.exif_utils import camera_fields, camera_exif
+
+    source = tmp_path / "partial.jpg"
+    tags = Image.Exif()
+    tags[271] = "Example"
+    tags[274] = 6
+    tags[315] = "Other field"
+    Image.new("RGB", (24, 16)).save(source, exif=tags)
+    fields = camera_fields(source)
+    assert fields == {271: "Example"}
+    reopened = Image.Exif()
+    reopened.load(camera_exif(fields))
+    assert dict(reopened) == fields

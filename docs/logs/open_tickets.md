@@ -21,8 +21,11 @@ See [end-to-end checks](../end_to_end_checks.md) for the integration checklists 
 
 ## 2026-12-26 — Confirm metadata on the release corpus
 - Where: FR-15, FR-100, Specification 11.4 and 13.2.
-- Observed: The installed build received `-map_metadata 0` for each conversion. The [sample matrix](../end_to_end_checks.md#metadata-by-format) shows which outputs retained camera make.
-- Follow-up: Before release, run the full per-tag matrix on the difficult-file corpus and document format limits. Keep orientation normalization separate from metadata retention.
+- Observed: [Generated fixture](../end_to_end_checks.md#metadata-by-format) retained all three fields in JPEG, PNG and WebP. The installed AVIF muxer dropped all three after explicit mapping.
+- Decision: [Author-approved scope](closed_tickets.md#v1-exif-scope). Keep this implementation ticket open.
+- [x] Tried explicit copying for all four formats. Retained displayed geometry and cleared the orientation tag.
+- [ ] Record reopened tag values against the difficult-file corpus before publishing any claims. Include missing tags and failures by format.
+- [ ] State supported tags and limits per format in both the UI and README. Document other tags as unsupported. Close after recording the results and disclosures. A format-specific failure does not block shipment.
 - Status: open
 
 ## 2026-12-04 — NVENC AVIF lossless is unavailable on the test machine

@@ -7,7 +7,8 @@ from subprocess import TimeoutExpired
 
 from app.config.defaults import Settings
 from app.core.external.ffmpeg_runner import FfmpegRunner
-from app.core.output_check import OutputError, OutputJournal, OutputVerifier, orientation, clear_png_rotation
+from app.core.exif_utils import camera_fields
+from app.core.output_check import OutputError, OutputJournal, OutputVerifier, orientation, copy_camera_fields
 from app.core.timestamp import TimestampCopier
 from app.core.transparency import has_transparency, jpeg_filter
 from app.core.validator import InputValidator
@@ -103,6 +104,12 @@ class Encoder:
         if settings.output_format in ("JPEG", "PNG"):
             args += ["-update", "1"]
         # Only the run's exclusively reserved temporary file may be overwritten.
+        if settings.output_format == "AVIF":
+            # The installed AVIF muxer has no separate EXIF insertion option.
+            fields = camera_fields(source)
+            for key, label in ((271, "Make"), (272, "Model"), (36867, "DateTimeOriginal")):
+                if key in fields:
+                    args.extend(["-metadata", f"{label}={fields[key]}"])
         return [*args, "-y", temp.absolute()]
 
     @staticmethod
@@ -124,8 +131,8 @@ class Encoder:
         result = self.runner.run(args)
         if result.returncode:
             raise OutputError(self.translate_error(result.stderr.decode("utf8", "replace")))
-        if settings.output_format == "PNG" and orientation(source) != 1:
-            clear_png_rotation(temp)
+        if settings.output_format != "AVIF":
+            copy_camera_fields(source, temp, settings.output_format)
         self.verifier.verify(source, temp, result.returncode)
 
     def retry_on_cpu(self, source: Path, temp: Path, settings: Settings) -> None:

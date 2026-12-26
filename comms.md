@@ -1,5 +1,14 @@
 # FormatForge new decisions and questions
 
+## 2026-12-26 — Metadata preservation by format (FR-15, FR-100)
+
+- Type: decision
+- Where: Specification 11.4 and 13.2, [sample matrix](docs/end_to_end_checks.md#metadata-by-format).
+- Problem: The initial fixture retained Make only in PNG. The explicit copy trial now retains all three tags in JPEG, PNG and WebP. AVIF dropped all three. Release-corpus validation is pending.
+- Options: The author selected one bounded explicit copy attempt per format with documented limits.
+- Status: Answered by author in comms_update_6.md. Target Make, Model and DateTimeOriginal for JPEG, PNG, WebP and AVIF. Keep SO-5 orientation handling. A format-specific failure does not block shipment. Test before making claims and state the measured limits in the UI and README. Treat other tags as unsupported for preservation.
+- Tracking: [Decision](docs/logs/closed_tickets.md#v1-exif-scope) and [remaining implementation and evidence](docs/logs/open_tickets.md#2026-12-26--confirm-metadata-on-the-release-corpus). The release check stays open.
+
 ## 2026-12-26 — Backend review before Block 8
 
 - Type: decision
@@ -10,9 +19,11 @@
 
 ### What you can evaluate today
 
+**Review version:** [PR #30](https://github.com/CptVedant/Format_Forge/pull/30) contains the original Block 7 review. The follow-up metadata trial above is local on the same branch. The [updated matrix](docs/end_to_end_checks.md#metadata-by-format) supersedes the original sample results. The author has answered the tag-scope question. The other review topics remain available for discussion.
+
 **The backend can take real images from import through verified output.** You can review the names it plans, the files it writes, the original files it leaves intact, what happens on a partial failure, and the events it sends back. The desktop tabs, dialogs, buttons and installer are future work. The backend tests do not establish how the finished app looks or feels.
 
-**Which version to review:** [GitHub main](https://github.com/CptVedant/Format_Forge/tree/main) was checked at `ddd2a64`, the merge of [PR #28](https://github.com/CptVedant/Format_Forge/pull/28). It covers Blocks 1–6. The local branch `feat/core-controller` contains Block 7 at `68f3b3a`, the first code commit after that merge. This review is a separate documentation change. The remote did not have a Block 7 branch at this review. Use this checkout for the [controller](app/core/controller.py) and [controller tests](tests/test_controller.py). A reviewer looking only at GitHub main will miss the controller and this handoff.
+**Which version to review:** [GitHub main](https://github.com/CptVedant/Format_Forge/tree/main) was checked at `ddd2a64`, the merge of [PR #28](https://github.com/CptVedant/Format_Forge/pull/28). It covers Blocks 1–6. The local branch `feat/core-controller` contains Block 7 at `68f3b3a`, the first code commit after that merge. This review is a separate documentation change. The branch was subsequently published in PR #30. Use this checkout for the [controller](app/core/controller.py) and [controller tests](tests/test_controller.py). A reviewer looking only at GitHub main will miss the controller and this handoff.
 
 **Fastest review route:** Start with [the example batch](#example-batch), then compare [the decisions and trade-offs](#decisions-and-trade-offs) with [the remaining work](#remaining-work). The [review questions](#review-questions) at the end can serve as a meeting agenda.
 
@@ -116,7 +127,7 @@ All six [open tickets](docs/logs/open_tickets.md) are represented here. Each row
 | Thumbnail fallback (SO-6) | Pillow can produce a cached preview or a neutral placeholder without excluding an input. | List required v1 inputs. If a required file is decodable by FFmpeg and unreadable by Pillow, supply a reproducible sample and confirm whether v1 needs the approved one-frame, timeout-limited, size-capped route. |
 | Output-name parity | The controller, planner and actual worker outputs agreed on tested batches. | In the GUI, compare the first visible preview, all Dry run rows and final paths for the same inputs and choices. Repeat on both interpreters. [Checklist](docs/end_to_end_checks.md#output-names) |
 | Creation-time warning | A forced warning on the first of two images appeared in the converted event and the log. Both images counted as converted. | Show the same file-specific message in the Status tab and confirm the totals. [Checklist](docs/end_to_end_checks.md#creation-time-warning) |
-| Metadata by format | The generated JPEG had EXIF Make and Orientation. All four outputs reopened at the correct displayed size with rotation cleared. **Only PNG retained Make. JPEG, WebP and AVIF dropped it** on this FFmpeg build despite `-map_metadata 0`. | Agree which tags must survive, test those tags on the difficult-file corpus and document the limits before release. [Results matrix](docs/end_to_end_checks.md#metadata-by-format) |
+| Metadata by format | The explicit trial retained Make, Model and DateTimeOriginal in JPEG, PNG and WebP. AVIF dropped all three. Orientation was cleared on all four. | [Sample evidence](docs/end_to_end_checks.md#metadata-by-format). Test the release corpus before the UI and README describe preservation. Format-specific drops are nonblocking. |
 | NVENC AVIF lossless | A normal GPU encode worked. Hardware lossless failed on this machine. CPU lossless and retry were tested. | Resume the deferred driver investigation when appropriate. Verify the decoded samples before claiming hardware lossless. The suspected driver cause remains unconfirmed. |
 | Photo quality | Native codec controls and explicit lossless paths were checked on generated samples. | Compare representative portraits, textures and low-light photos at the proposed settings. Record size, visual defects and speed. Confirm or revise Balanced 75 and the presets. |
 
@@ -142,7 +153,7 @@ For a shorter walkthrough, run `.venv\Scripts\python.exe -m pytest -q tests/test
 
 1. **Default experience:** Should launch still produce a separate, unchanged-format copy with Skip and one worker? Try explaining the difference between this and selecting a conversion preset to a first-time user.
 2. **Naming and conflict handling:** Does the example batch match your expectation for nested folders, missing fields and skipped numbers? Is another Dry run acceptable when a reviewed output changes? The GUI needs to pass the reviewed plan and return Ask choices keyed by source.
-3. **Fidelity:** Which EXIF tags and input formats must work for v1? Identify one real fixture for each requirement that the generated samples do not cover. This also determines whether to revisit SO-6.
+3. **Fidelity:** The three v1 EXIF tags are settled. Which input formats must work for v1? Identify one real fixture for each requirement that the generated samples do not cover. This also determines whether to revisit SO-6.
 4. **Warnings and recovery:** Are the low-space confirmation, nonfatal timestamp warnings, cancellation counts and ownership checks sufficient for your workflow? Verify that the interface makes the consequences clear before approving the release.
 5. **Next step:** Record the backend review outcome and any corrections here. Keep publication and merge approval explicit. Begin the GUI only after author sign-off. A GUI handoff can proceed with documented release follow-ups if the author accepts those boundaries.
 

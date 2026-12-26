@@ -6,6 +6,7 @@ import os
 import stat
 from collections.abc import Iterator
 from contextlib import contextmanager
+from io import BytesIO
 from pathlib import Path
 from threading import Lock
 from typing import BinaryIO
@@ -14,6 +15,7 @@ from uuid import uuid4
 from PIL import Image, UnidentifiedImageError, PngImagePlugin
 
 from app.core.external.ffmpeg_runner import FfmpegRunner
+from app.core.exif_utils import camera_exif, camera_fields
 from app.core.file_ops import is_inside_root
 
 _logger = logging.getLogger(__name__)
@@ -33,28 +35,76 @@ def orientation(path: Path) -> int:
         return 1
 
 
-def clear_png_rotation(path: Path) -> None:
-    """SO-5: FFmpeg can copy stale EXIF to PNG. Keep the encoded pixels intact."""
-    with Image.open(path) as image:
-        exif = image.getexif()
-        if 274 not in exif:
-            return
-        del exif[274]
-        payload = exif.tobytes()[6:]
-    # Replace just the eXIf chunk, preserving bit depth and compressed IDAT.
-    with path.open("r+b") as stream:
-        stream.seek(8)
-        while header := stream.read(8):
-            length = int.from_bytes(header[:4], "big")
-            if header[4:] == b"eXIf":
-                stream.seek(length + 4, 1)
-                remainder = stream.read()
-                stream.seek(-len(remainder) - length - 12, 1)
-                PngImagePlugin.putchunk(stream, b"eXIf", payload)
-                stream.write(remainder)
-                stream.truncate()
+def _png_camera(data: bytes, payload: bytes) -> bytes:
+    """SO-5: replace EXIF without resampling the compressed IDAT pixels."""
+    output = BytesIO()
+    output.write(data[:8])
+    offset = 8
+    while offset < len(data):
+        end = offset + 12 + int.from_bytes(data[offset:offset + 4], "big")
+        kind = data[offset + 4:offset + 8]
+        if kind != b"eXIf":
+            output.write(data[offset:end])
+        if kind == b"IHDR" and payload:
+            PngImagePlugin.putchunk(output, b"eXIf", payload)
+        offset = end
+    return output.getvalue()
+
+
+def _webp_camera(data: bytes, payload: bytes, size: tuple[int, int]) -> bytes:
+    """FR-15: mark the EXIF feature in VP8X and preserve the encoded frame."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        raise ValueError("Invalid WebP header")
+    body = bytearray(data[12:])
+    if body[:4] == b"VP8X":
+        body[8] |= 8
+    elif body[:4] in (b"VP8 ", b"VP8L"):
+        alpha = body[:4] == b"VP8L" and body[12] & 16
+        canvas = b"".join((axis - 1).to_bytes(3, "little") for axis in size)
+        body[:0] = b"VP8X" + (10).to_bytes(4, "little") + bytes([24 if alpha else 8, 0, 0, 0]) + canvas
+    else:
+        raise ValueError("Unsupported WebP container")
+    body.extend(b"EXIF" + len(payload).to_bytes(4, "little") + payload)
+    if len(payload) % 2:
+        body.append(0)
+    return b"RIFF" + (len(body) + 4).to_bytes(4, "little") + b"WEBP" + body
+
+
+def copy_camera_fields(source: Path, temp: Path, fmt: str) -> None:
+    """FR-15, FR-100: one metadata pass on the reserved output before verification."""
+    fields = camera_fields(source)
+    if not fields and fmt != "PNG":
+        return
+    try:
+        with Image.open(temp) as image:
+            size = image.size
+            existing = image.getexif()
+            if not fields and 274 not in existing:
                 return
-            stream.seek(length + 4, 1)
+            if fmt != "PNG" and image.info.get("exif"):
+                return  # Never add a second conflicting EXIF block.
+        payload = camera_exif(fields) if fields else b""
+        data = temp.read_bytes()
+        if fmt == "PNG":
+            updated = _png_camera(data, payload[6:])
+        elif fmt == "JPEG" and data.startswith(b"\xff\xd8"):
+            updated = data[:2] + b"\xff\xe1" + (len(payload) + 2).to_bytes(2, "big") + payload + data[2:]
+        elif fmt == "WebP":
+            updated = _webp_camera(data, payload[6:], size)
+        else:
+            return
+        with Image.open(BytesIO(updated)) as candidate:
+            tags = candidate.getexif()
+            if candidate.size != size or 274 in tags:
+                raise ValueError("Unexpected orientation after metadata copy")
+            for tag, value in fields.items():
+                directory = tags.get_ifd(34665) if tag == 36867 else tags
+                if directory.get(tag) != value:
+                    raise ValueError(f"EXIF field {tag} did not survive copying")
+    except (OSError, ValueError, SyntaxError, IndexError, OverflowError, TypeError) as exc:
+        _logger.warning("Metadata unavailable for %s: %s", source, exc)
+        return
+    temp.write_bytes(updated)
 
 
 class OutputVerifier:

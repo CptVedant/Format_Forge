@@ -21,6 +21,8 @@ def photo(tmp_path: Path) -> Path:
     tags = Image.Exif()
     tags[274] = 6
     tags[271] = "Test camera"
+    tags[272] = "Model B"
+    tags[34665] = {36867: "2024:08:11 19:30:45"}
     image.save(source, exif=tags, quality=98)
     return source
 
@@ -43,8 +45,14 @@ def test_convert_oriented_file_verified(photo: Path, fmt: str, extension: str) -
         assert ImageOps.exif_transpose(result).size == result.size
         assert result.convert("RGB").getpixel((20, 20))[2] > 200
         assert result.convert("RGB").getpixel((20, 100))[0] > 200
-        if fmt == "PNG":
+        if fmt != "AVIF":
             assert result.getexif()[271] == "Test camera"
+            assert result.getexif()[272] == "Model B"
+            assert result.getexif().get_ifd(34665)[36867] == "2024:08:11 19:30:45"
+        else:
+            assert "Model=Model B" in args
+            assert "Make=Test camera" in args
+            assert "DateTimeOriginal=2024:08:11 19:30:45" in args
     assert list(root.iterdir()) == [target]
 
 

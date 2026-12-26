@@ -1,5 +1,13 @@
 # Core change log
 
+## 2026-12-26 23:21 — feat/core-controller — fix(core): copy approved camera tags
+- Files: app/core/encoder.py, app/core/exif_utils.py, app/core/output_check.py, tests/test_encoder.py, tests/test_exif_utils.py, comms.md, docs/end_to_end_checks.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md
+- What changed: Archived the [v1 scope](closed_tickets.md#v1-exif-scope) from comms_update_6.md. Read bounded ASCII Make, Model and DateTimeOriginal, using the EXIF subdirectory for capture time. Inserted metadata in the reserved JPEG, PNG and WebP without a second pixel encode. Passed explicit AVIF metadata arguments. Kept rename-only copying separate.
+- Why: FR-15 and FR-100. The original generated JPEG lost Make in three outputs. Keep SO-5 displayed dimensions and clear orientation.
+- Attempts: The first JPEG marker used escaped text and failed the Make assertion. Corrected the marker to binary bytes. The installed AVIF muxer dropped all three explicit tags. Documented the limitation as approved.
+- Tests: 150 passed on Python 3.11.18 and 150 passed on 3.14.2, zero failures and zero skips. Manually reopened all four generated outputs. JPEG, PNG and WebP retained all three fields. All four displayed correctly. Checked missing fields and the partial camera record. See [sample evidence](../end_to_end_checks.md#metadata-by-format).
+- Follow-ups: [Release corpus, UI and README](open_tickets.md#2026-12-26--confirm-metadata-on-the-release-corpus). Implementation attempted, disclosure and release evidence pending.
+
 ## 2026-12-26 20:38 — feat/core-controller — feat(core): coordinate conversion batches
 - Files: app/core/controller.py, app/core/encoder.py, app/core/file_ops.py, app/core/planner.py, app/core/validator.py, tests/test_controller.py, docs/logs/core.md, docs/logs/open_tickets.md, docs/end_to_end_checks.md
 - What changed: Added AppController startup, tool status, background file and folder import, thumbnail requests, transparency checks, preset application and queued preview. Cached existing directory names separately from reservations. Dry run and conversion refresh listings, apply per-source Ask decisions in the planner and reject a changed reviewed plan before dispatch.
