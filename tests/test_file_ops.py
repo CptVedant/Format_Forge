@@ -1,6 +1,7 @@
 """Recursive image discovery and containment (FR-07, FR-40, FR-53)."""
 
 import shutil
+import stat
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,23 @@ from PIL import Image
 
 from app.core.external.ffmpeg_runner import FfmpegRunner
 from app.core.file_ops import FileScanner, is_inside_root
+
+
+def test_scan_long_read_only_source(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """FR-21, FR-53: preserve a read-only source beyond MAX_PATH."""
+    album = tmp_path.joinpath(*(["旅行" * 20] * 7))
+    album.mkdir(parents=True)
+    source = album / "photo.png"
+    source.write_bytes(b"fixture")
+    source.chmod(stat.S_IREAD)
+    runner = FfmpegRunner()
+    monkeypatch.setattr(runner, "can_decode", lambda path: True)
+    try:
+        assert [item.path for item in FileScanner(runner).scan(tmp_path)] == [source]
+        assert source.read_bytes() == b"fixture"
+        assert not source.stat().st_mode & stat.S_IWRITE
+    finally:
+        source.chmod(stat.S_IWRITE | stat.S_IREAD)
 
 
 def test_scan_nested_images_sorted(tmp_path, monkeypatch):

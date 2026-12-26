@@ -1,10 +1,25 @@
 # Core change log
 
-## 2026-12-26 18:30 — feat/scanning-output-planning — record integration checks and encoder questions
-- Files: docs/logs/open_tickets.md, comms.md
+## 2026-12-26 18:40 — feat/scanning-output-planning — test(core): cover decoder and scan boundaries
+- Files: tests/test_ffmpeg_runner.py, tests/test_file_ops.py, docs/logs/core.md
+- What changed: Added runner tests for invalid JSON, audio, movies and decode timeouts. Tested traversal of a long Unicode path with a read-only source using a stub decoder.
+- Why: FR-07, FR-21 and FR-53 require reliable discovery and intact inputs.
+- Tests: Python 3.11.18 and 3.14.2 each passed 71 tests with zero failures or skips.
+- Known issues / follow-ups: [FR-72 integration check](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
+
+## 2026-12-26 18:30 — feat/scanning-output-planning — docs(repo): clarify question and change tracking
+- Files: docs/logs/open_tickets.md, docs/logs/core.md, docs/logs/repo.md, AGENTS.md
 - What changed: Recorded the preview, Dry run and worker comparison plan from 5c0e380. Added the two questions raised at the Block 5 handoff to [open tickets](open_tickets.md).
 - Why: FR-72 needs end-to-end verification. SO-4 and SO-5 need author decisions on crash cleanup and orientation.
 - Tests: Documentation only. GUI and worker verification remains pending.
+- Known issues / follow-ups: [SO-4](open_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](open_tickets.md#2026-12-26--rotated-output-dimensions-so-5). Both were entered directly in the open log after the first response.
+
+## 2026-12-26 18:21 — feat/scanning-output-planning — docs(core): record planner integration checks
+- Files: docs/logs/open_tickets.md
+- What changed: Added the preview, Dry run and conversion checklist in 5c0e380. This entry was backfilled during the handoff audit.
+- Why: FR-72 requires agreement across all three consumers.
+- Tests: Documentation only. The initial diff check ran before staging.
+- Known issues / follow-ups: [Run after GUI and worker integration](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
 
 ## 2026-12-26 18:10 — feat/scanning-output-planning — feat(core): scan images and plan output names
 - Files: app/core/file_ops.py, app/core/external/ffmpeg_runner.py, app/core/planner.py, tests/test_file_ops.py, tests/test_planner.py
