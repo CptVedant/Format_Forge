@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 20:51 — feat/core-controller — docs(repo): prepare backend review
+- Files: comms.md, docs/logs/repo.md
+- What changed: Added the [author review](../../comms.md#2026-12-26--backend-review-before-block-8) for Blocks 1 through 7. It links the requirements, merged PRs, local controller at 68f3b3a, worked example, tests, six open items and GUI acceptance checks.
+- Why: Session 5 sections 7, 12 and 13 require an author review before the frontend. A GitHub-only review of main would omit Block 7.
+- Checks: Compared the branch and remote refs, module logs, policy decisions, generated sample results and test sources. The initial link scan stopped at parentheses in a path and the first table check assumed a uniform column count across different tables. Encoded the path and validated widths per table. See the review for the last dual-interpreter results. Documentation only, no application suite rerun.
+- Follow-ups: Keep the review open in comms.md for the author's first response. Backend publication and the next block require approval. The documentation commit remains local.
+
 ## 2026-12-26 — Session close
 - Branch: feat/core-controller, created from ddd2a64, the verified merge of PR #28. The Block 7 commit is titled feat(core): coordinate conversion batches.
 - Completed: Controller startup, import, validation, preview, Dry run, preflight, dispatch, cancel and shutdown. See [core](core.md) and [workers](workers.md) for the file lists and evidence.
