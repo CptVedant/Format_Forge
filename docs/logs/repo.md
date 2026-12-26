@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 23:57 — feat/heif-input — docs(repo): hand off GUI integration
+- Files: docs/gui_handoff.md, docs/logs/repo.md
+- What changed: Prepared the [Block 8 handoff](../gui_handoff.md) after the author chose a separate GUI session. Linked the current references, author decisions, preflight contract, queue fields, build order and acceptance evidence.
+- Why: The remote main snapshot at ed968be includes PR #30. PR #31 contains the HEIF and encoder work at ec27ffd. Verify the base before GUI work.
+- Checks: Verified branch, PR and main refs, source signatures, dependency availability and relative document links. CustomTkinter was missing in the development environment. Documentation only. Last backend runs passed 164 tests on each required interpreter.
+- Follow-ups: Keep this local handoff available when switching branches. GUI integration is approved. No new dependency, publication or merge was performed.
+
 ## 2026-12-26 23:49 — feat/heif-input — fix(core): preserve decoded AVIF pixels
 - Files: docs/logs/repo.md and the [core review changes](core.md).
 - What changed: Adapted the supplied test to the existing runner and isolated it under tests/manual. Logged the review answers without committing the original archive or photograph.
