@@ -1,5 +1,10 @@
 # FormatForge open implementation tickets
 
+## 2026-12-05 — Check the creation-time warning in a real batch
+- Where: FR-20 and SO-3, worker and Status tab integration.
+- Check: Force a creation-time write failure after verification. Confirm the output stays intact, the converted count increases, the failed count stays at zero, and the same file-specific warning appears in the log and Status tab. Confirm the batch continues to the next file.
+- Status: pending worker and Status tab integration. The copier warning is covered by a unit test.
+
 ## 2026-12-04 — NVENC AVIF lossless is unavailable on the test machine
 - Where: SO-1 and System Specification Section 10.
 - Observed: AV1 NVENC encoded a 512 × 512 AVIF at CQ 36. With `-tune lossless -rc constqp -qp 0`, the same image failed with `No capable devices found`.
