@@ -1,8 +1,29 @@
 # FormatForge open implementation tickets
 
+See [end-to-end checks](../end_to_end_checks.md) for the integration checklists and run record.
+
+## 2026-12-26 — Temporary output ownership (SO-4)
+- Type: question
+- Where: System Specification 11.2, Block 5 encoder and cleanup.
+- Problem: Which temporary names may FormatForge remove after a crash?
+- Options: Use `photo.<unique-id>.ffpart.jpg` beside the target and clean up only abandoned files identified by the app's run log, after checking containment and ownership.
+- Status: Awaiting the author's [cleanup decision](../../comms.md#2026-12-26--temporary-files-so-4) before Block 5. Verify abandoned, active and unrelated files separately.
+
+## 2026-12-26 — Rotated output dimensions (SO-5)
+- Type: question
+- Where: System Specification 11.1, Block 5 output checks.
+- Problem: How should conversion and verification handle EXIF rotation?
+- Options: Apply orientation once to converted pixels, clear the rotation tag and compare displayed dimensions. Test 90°, 180° and 270° images. Rename-only copies retain their bytes.
+- Status: Awaiting the author's [orientation decision](../../comms.md#2026-12-26--rotated-photos-so-5) before Block 5. Check displayed dimensions and double rotation in the converted file.
+
+## 2026-12-26 — Verify names from preview through conversion
+- Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). The three consumers still need an end-to-end comparison.
+- When: Run once the GUI and conversion workers consume PlanRow (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).
+- Status: Pending. Run the [output names checklist](../end_to_end_checks.md#output-names) on both Python versions.
+
 ## 2026-12-05 — Check the creation-time warning in a real batch
 - Where: FR-20 and SO-3, worker and Status tab integration.
-- Check: Force a creation-time write failure after verification. Confirm the output stays intact, the converted count increases, the failed count stays at zero, and the same file-specific warning appears in the log and Status tab. Confirm the batch continues to the next file.
+- Check: Run the [creation-time warning checklist](../end_to_end_checks.md#creation-time-warning) on both Python versions.
 - Status: pending worker and Status tab integration. The copier warning is covered by a unit test.
 
 ## 2026-12-04 — NVENC AVIF lossless is unavailable on the test machine

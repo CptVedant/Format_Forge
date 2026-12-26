@@ -1,11 +1,19 @@
 # FormatForge closed ticket log
 
+## 2026-12-26 — Publish the Block 4 follow-up
+- Where: [PR #18](https://github.com/CptVedant/Format_Forge/pull/18), feat/scanning-output-planning.
+- Decision: The author approved pushing bfd6ebe and 19a5875 to the existing branch.
+- Verification: GitHub's branch and pull request head both resolved to 19a5875 after the push. Merge remains a separate author decision.
+
+## 2026-12-26 — Block 4 planner checks
+- Where: FR-19, FR-35, FR-40, FR-70 through FR-72 and FR-80. See tests/test_planner.py.
+- Verified: The planner produced repeatable names, restarted folder numbering, widened past 999, flagged missing fields, handled collisions and rejected path escapes. The full suite passed 71 tests on each of Python 3.11.18 and 3.14.2 at the handoff.
+- Follow-up: [Compare preview, Dry run and actual output](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion) when the GUI and workers are connected.
+
 ## 2026-12-05 — Creation-time failure policy (SO-3)
 - Where: FR-20 and System Specification 11.3.
 - Decision: Keep the verified output, count it as converted and warn in the log and Status tab if copying creation time fails.
 - Status: answered by author. End-to-end verification is in [open tickets](open_tickets.md).
-
-See [open decisions and questions](../../comms.md) for unresolved items.
 
 ## 2026-12-05 — Naming token spellings and specialised fields
 - Where: SRS Appendix B, FR-69, FR-70 and OD-9. System Specification Section 5.

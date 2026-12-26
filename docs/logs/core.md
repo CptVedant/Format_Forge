@@ -1,5 +1,40 @@
 # Core change log
 
+## 2026-12-26 18:54 — feat/scanning-output-planning — docs(repo): reconcile block 4 tickets
+- Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md
+- What changed: Backfilled [SO-4](../../comms.md#2026-12-26--temporary-files-so-4) and [SO-5](../../comms.md#2026-12-26--rotated-photos-so-5) from chat. Archived the verified planner checks and retained the [integration checklist](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
+- Why: FR-72 requires verification after the GUI and workers connect. Both encoder proposals still need an author decision.
+- Tests: Reviewed the existing test evidence and ticket history. Documentation only.
+- Known issues / follow-ups: Record each answer here and move its ticket to the closed log.
+
+## 2026-12-26 18:40 — feat/scanning-output-planning — test(core): cover decoder and scan boundaries
+- Files: tests/test_ffmpeg_runner.py, tests/test_file_ops.py, docs/logs/core.md
+- What changed: Added runner tests for invalid JSON, audio, movies and decode timeouts. Tested traversal of a long Unicode path with a read-only source using a stub decoder.
+- Why: FR-07, FR-21 and FR-53 require reliable discovery and intact inputs.
+- Tests: Python 3.11.18 and 3.14.2 each passed 71 tests with zero failures or skips.
+- Known issues / follow-ups: [FR-72 integration check](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
+
+## 2026-12-26 18:30 — feat/scanning-output-planning — docs(repo): clarify question and change tracking
+- Files: docs/logs/open_tickets.md, docs/logs/core.md, docs/logs/repo.md, AGENTS.md
+- What changed: Recorded the preview, Dry run and worker comparison plan from 5c0e380. Added the two questions raised at the Block 5 handoff to [open tickets](open_tickets.md).
+- Why: FR-72 needs end-to-end verification. SO-4 and SO-5 need author decisions on crash cleanup and orientation.
+- Tests: Documentation only. GUI and worker verification remains pending.
+- Known issues / follow-ups: [SO-4](open_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](open_tickets.md#2026-12-26--rotated-output-dimensions-so-5). Both were entered directly in the open log after the first response.
+
+## 2026-12-26 18:21 — feat/scanning-output-planning — docs(core): record planner integration checks
+- Files: docs/logs/open_tickets.md
+- What changed: Added the preview, Dry run and conversion checklist in 5c0e380. This entry was backfilled during the handoff audit.
+- Why: FR-72 requires agreement across all three consumers.
+- Tests: Documentation only. The initial diff check ran before staging.
+- Known issues / follow-ups: [Run after GUI and worker integration](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
+
+## 2026-12-26 18:10 — feat/scanning-output-planning — feat(core): scan images and plan output names
+- Files: app/core/file_ops.py, app/core/external/ffmpeg_runner.py, app/core/planner.py, tests/test_file_ops.py, tests/test_planner.py
+- What changed: Scan recursively with FFmpeg and preserve relative paths. Plan folder-local numbers, rename-only copies, conversion names, missing fields and Skip, Rename or Ask outcomes without writing files.
+- Why: FR-07, FR-19, FR-35, FR-40 and FR-70 through FR-72 require consistent names and safe destinations across consumers.
+- Tests: 66 passed on Python 3.11.18 and 66 on 3.14.2. The initial pipe check missed TIFF. Seekable input passed the TIFF regression and a seven-format scan.
+- Known issues / follow-ups: Connect PlanRow to the GUI and workers in their blocks. Resolve Ask before writing and recheck containment at write time.
+
 ## 2026-12-05 — feat/exif-timestamps — feat(core): preserve output timestamps
 - Files: app/core/timestamp.py, app/core/external/, tests/test_timestamp.py, tests/test_win_file_times.py, comms.md, docs/logs/closed_tickets.md, docs/logs/open_tickets.md
 - What changed: Copy last-write and creation times independently. Return the logged warning messages to the worker for Status delivery.

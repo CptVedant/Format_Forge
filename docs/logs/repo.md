@@ -1,5 +1,45 @@
 # Repository change log
 
+## 2026-12-26 18:58 — feat/scanning-output-planning — docs(repo): centralise end-to-end checks
+- Files: docs/end_to_end_checks.md, AGENTS.md, docs/logs/open_tickets.md, docs/logs/repo.md
+- What changed: Moved the FR-72 and SO-3 checklists into [end-to-end checks](../end_to_end_checks.md) and linked them from the routing map and open tickets.
+- Why: Keep procedures and run evidence together while tickets track status.
+- Tests: Documentation review and local Markdown link checks.
+- Known issues / follow-ups: Both checks await GUI and worker integration.
+
+## 2026-12-26 18:54 — feat/scanning-output-planning — docs(repo): reconcile block 4 tickets
+- Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md
+- What changed: Recorded [push approval and verification](closed_tickets.md#2026-12-26--publish-the-block-4-follow-up). Restored the original questions as linked references in comms.md at the author's request.
+- Why: The prior handoff omitted the questions from comms.md and the publication result from the repository log.
+- Tests: Checked Git history and remote branch and PR refs. Both remote refs matched 19a5875.
+- Known issues / follow-ups: This documentation correction is local. [SO-4 and SO-5](open_tickets.md) remain open.
+
+## 2026-12-26 — Session close
+- Branch: feat/scanning-output-planning. Fetched origin/main at 1ddf016 (PR #14). Block 4 is outside that history. The remote feature tip was 92a8486 at review.
+- Completed: 34fd5bb recorded the December 5 close, 49d1501 implemented scanning and planning, 5c0e380 added the integration checklist, 92a8486 recorded pending decisions, and bfd6ebe added regression checks and corrected the core record.
+- Tests: 71 passed, zero failed and zero skipped on each of Python 3.11.18 and 3.14.2. The GUI and workers are pending.
+- Local state: bfd6ebe and this session-close commit are local only. All session edits are included in these commits.
+- Resume: Review [open tickets](open_tickets.md) and [closed decisions](closed_tickets.md) before Block 5 approval. SO-4 and SO-5 await answers. Keep quality tuning, NVENC lossless, creation-time warnings and filename integration checks on their existing schedules.
+
+## 2026-12-26 18:41 — feat/scanning-output-planning — docs(repo): repair handoff tracking
+- Files: AGENTS.md, docs/logs/repo.md
+- What changed: Corrected directive references and added partial-answer handling, issue lookup, staged review and session-close rules.
+- Why: The root map pointed to absent local sections. Commit 34fd5bb lacked an issue reference, and 5c0e380 omitted the accompanying core log. The published history is preserved. The later log entry cannot retroactively satisfy the same-commit rule.
+- Tests: Reviewed branch history and ticket links. The initial PowerShell brace glob failed to parse. Listing both ticket paths explicitly succeeded.
+- Known issues / follow-ups: Review local changes before publication. Use [the open log](open_tickets.md) for pending decisions.
+
+## 2026-12-26 18:30 — feat/scanning-output-planning — clarify change and question tracking
+- Files: AGENTS.md, docs/logs/open_tickets.md, docs/logs/core.md, docs/logs/repo.md
+- What changed: Made Session 5 sections 12 and 13 explicit in contributor instructions. SO-4 and SO-5 went directly into the open log after the prior message. The commit contained no change to comms.md.
+- Why: The previous handoff asked both questions only in chat and omitted the module log entry for the integration checklist.
+- Checks: Compared the Block 4 commits with the logs and reviewed the Session 5 directive. The December 5 session close was committed separately in 34fd5bb.
+- Follow-up: Record the author's decisions in the closed ticket and core logs.
+
+## 2026-12-05 — Session close
+- Completed and pushed Git setup (`16e7c21`), configuration (`2f9a620`), and naming and validation (`ba83703`) on their respective feature branches.
+- Verified 39 passing tests on Python 3.11.18 and 3.14.2 for the naming and validation branch.
+- Deferred the suspected NVENC driver issue to [the open ticket log](open_tickets.md). The next backend block covers EXIF and timestamps.
+
 ## 2026-12-05 00:05 — feat/core-naming-validation — update ticket workflow
 - Files: AGENTS.md, comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md
 - What changed: Recorded the one-message ticket workflow and deferred NVENC driver investigation.
