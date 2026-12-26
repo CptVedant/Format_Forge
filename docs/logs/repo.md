@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 19:44 — feat/core-encoding — feat(core): encode and verify image outputs
+- Files: docs/logs/repo.md and the [Block 5 file list](core.md).
+- What changed: Started the feature branch from the local SO-4 and SO-5 decision commit on merged PR #18. Checked existing module issues and opened #19 through #22. The runner uses #17.
+- Why: Track the backend separately from worker integration.
+- Tests: Both interpreter suites passed all 109 tests. A PowerShell inspection command rejected an invalid Select-Object option. Reading the file with Get-Content succeeded.
+- Known issues / follow-ups: Local commits await publication approval.
+
 ## 2026-12-26 19:15 — docs/block-5-decisions — docs(core): record output safety decisions
 - Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md, docs/end_to_end_checks.md
 - What changed: Started from the verified merge of PR #18 at 7ee0b7c. Archived the author's two Block 5 decisions and linked their acceptance checks.

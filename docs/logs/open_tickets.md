@@ -12,15 +12,21 @@ See [end-to-end checks](../end_to_end_checks.md) for the integration checklists 
 - Check: Run the [creation-time warning checklist](../end_to_end_checks.md#creation-time-warning) on both Python versions.
 - Status: pending worker and Status tab integration. The copier warning is covered by a unit test.
 
+## 2026-12-26 — Confirm metadata on the release corpus
+- Where: FR-15, FR-100, Specification 11.4 and 13.2.
+- Observed: The installed build received `-map_metadata 0` for each conversion. The [sample matrix](../end_to_end_checks.md#metadata-by-format) shows which outputs retained camera make.
+- Follow-up: Before release, run the full per-tag matrix on the difficult-file corpus and document format limits. Keep orientation normalization separate from metadata retention.
+- Status: open
+
 ## 2026-12-04 — NVENC AVIF lossless is unavailable on the test machine
 - Where: SO-1 and System Specification Section 10.
 - Observed: AV1 NVENC encoded a 512 × 512 AVIF at CQ 36. With `-tune lossless -rc constqp -qp 0`, the same image failed with `No capable devices found`.
 - Author update (2026-12-05): The local GPU driver is the suspected cause. Driver investigation is deferred while backend work continues.
-- Follow-up: In the encoder block, route this case to verified CPU lossless and test the fallback. The CPU test preserved YUV 4:2:0 samples exactly. Validate source-format conversions and metadata separately.
+- Follow-up: The [CPU route](closed_tickets.md#2026-12-26--encoder-mappings-and-cpu-retry) passed. Revisit hardware lossless only when the deferred driver investigation resumes.
 - Status: open
 
 ## 2026-12-04 — Quality tuning and encoder implementation
 - Where: SRS FR-13 and FR-74, OD-1. System Specification Section 10, SO-1.
 - Observed: WebP quality 100 needs `-lossless 1` and CPU AVIF needs `-svtav1-params lossless=1` for exact decoded pixels in the tested formats.
-- Follow-up: Apply the native mappings and explicit lossless modes in the encoder block. Keep internal quality at 1–100. Confirm Balanced 75 and the compression presets with photo tests.
+- Follow-up: The [mappings and lossless tests](closed_tickets.md#2026-12-26--encoder-mappings-and-cpu-retry) passed. Confirm Balanced 75 and the compression presets with representative photos when available.
 - Status: open

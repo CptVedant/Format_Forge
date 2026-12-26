@@ -1,5 +1,13 @@
 # Core change log
 
+## 2026-12-26 19:44 — feat/core-encoding — feat(core): encode and verify image outputs
+- Files: app/core/encoder.py, app/core/external/ffmpeg_runner.py, app/core/output_check.py, app/core/transparency.py, app/core/logging_setup.py, tests/test_encoder.py, tests/test_ffmpeg_runner.py, tests/test_output_check.py, tests/test_transparency.py, tests/test_logging_setup.py, docs/end_to_end_checks.md, docs/logs/core.md, docs/logs/repo.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md
+- What changed: Added native quality mapping, real NVENC detection, CPU retry, JPEG backgrounds, AVIF masks, cancellation and rotating diagnostics. Log temporary ownership before creation, recover abandoned files, verify decoding and displayed size before publication and copy timestamps.
+- Why: FR-09 through FR-15, FR-20, FR-34 through FR-36, FR-39, FR-40, FR-46, FR-47, FR-73 through FR-78 and FR-100. Applied [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5).
+- Attempts: FFmpeg retained stale PNG rotation. Replaced only the eXIf chunk. The first journal test read the locked byte and failed on Windows. The test now reads after the lock. Initial GPU AVIF failed to reopen in Pillow until the colour stream used YUV 4:2:0. SVT could not emit a monochrome mask. A separate libaom mask with explicit colour space passed the rotated alpha test.
+- Tests: 109 passed, zero failed and zero skipped on each of Python 3.11.18 and 3.14.2 using installed FFmpeg. Tested a real process crash, NVENC availability, forced CPU retry, invalid output, cancellation, all eight EXIF orientations and four output formats. Large asymmetric WebP and AVIF fixtures reopened correctly.
+- Known issues / follow-ups: [Metadata matrix](../end_to_end_checks.md#metadata-by-format), [photo tuning and hardware lossless](open_tickets.md). No photo corpus in the repository. GUI and worker checks remain pending.
+
 ## 2026-12-26 19:15 — docs/block-5-decisions — docs(core): record output safety decisions
 - Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md, docs/end_to_end_checks.md
 - What changed: [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) requires logging the unique sibling path before creation and cleaning only logged abandoned files. [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) requires reading orientation before resizing, applying it to pixels, clearing the tag and reporting displayed dimensions.
