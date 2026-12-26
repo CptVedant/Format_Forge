@@ -1,8 +1,22 @@
 # Repository change log
 
+## 2026-12-26 — Session close
+- Branch: feat/scanning-output-planning. Fetched origin/main at 1ddf016 (PR #14). Block 4 is outside that history. The remote feature tip was 92a8486 at review.
+- Completed: 34fd5bb recorded the December 5 close, 49d1501 implemented scanning and planning, 5c0e380 added the integration checklist, 92a8486 recorded pending decisions, and bfd6ebe added regression checks and corrected the core record.
+- Tests: 71 passed, zero failed and zero skipped on each of Python 3.11.18 and 3.14.2. The GUI and workers are pending.
+- Local state: bfd6ebe and this session-close commit are local only. All session edits are included in these commits.
+- Resume: Review [open tickets](open_tickets.md) and [closed decisions](closed_tickets.md) before Block 5 approval. SO-4 and SO-5 await answers. Keep quality tuning, NVENC lossless, creation-time warnings and filename integration checks on their existing schedules.
+
+## 2026-12-26 18:41 — feat/scanning-output-planning — docs(repo): repair handoff tracking
+- Files: AGENTS.md, docs/logs/repo.md
+- What changed: Corrected directive references and added partial-answer handling, issue lookup, staged review and session-close rules.
+- Why: The root map pointed to absent local sections. Commit 34fd5bb lacked an issue reference, and 5c0e380 omitted the accompanying core log. The published history is preserved. The later log entry cannot retroactively satisfy the same-commit rule.
+- Tests: Reviewed branch history and ticket links. The initial PowerShell brace glob failed to parse. Listing both ticket paths explicitly succeeded.
+- Known issues / follow-ups: Review local changes before publication. Use [the open log](open_tickets.md) for pending decisions.
+
 ## 2026-12-26 18:30 — feat/scanning-output-planning — clarify change and question tracking
-- Files: AGENTS.md, comms.md, docs/logs/open_tickets.md, docs/logs/core.md, docs/logs/repo.md
-- What changed: Made Session 5 sections 12 and 13 explicit in contributor instructions. The two unanswered questions from the prior message moved from comms.md to the open log under the one-message rule.
+- Files: AGENTS.md, docs/logs/open_tickets.md, docs/logs/core.md, docs/logs/repo.md
+- What changed: Made Session 5 sections 12 and 13 explicit in contributor instructions. SO-4 and SO-5 went directly into the open log after the prior message. The commit contained no change to comms.md.
 - Why: The previous handoff asked both questions only in chat and omitted the module log entry for the integration checklist.
 - Checks: Compared the Block 4 commits with the logs and reviewed the Session 5 directive. The December 5 session close was committed separately in 34fd5bb.
 - Follow-up: Record the author's decisions in the closed ticket and core logs.
