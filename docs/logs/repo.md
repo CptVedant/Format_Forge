@@ -1,5 +1,10 @@
 # Repository change log
 
+## 2026-12-05 — Session close
+- Completed and pushed Git setup (`16e7c21`), configuration (`2f9a620`), and naming and validation (`ba83703`) on their respective feature branches.
+- Verified 39 passing tests on Python 3.11.18 and 3.14.2 for the naming and validation branch.
+- Deferred the suspected NVENC driver issue to [the open ticket log](open_tickets.md). The next backend block covers EXIF and timestamps.
+
 ## 2026-12-05 00:05 — feat/core-naming-validation — update ticket workflow
 - Files: AGENTS.md, comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md
 - What changed: Recorded the one-message ticket workflow and deferred NVENC driver investigation.
