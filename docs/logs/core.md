@@ -1,5 +1,12 @@
 # Core change log
 
+## 2026-12-26 18:10 — feat/scanning-output-planning — feat(core): scan images and plan output names
+- Files: app/core/file_ops.py, app/core/external/ffmpeg_runner.py, app/core/planner.py, tests/test_file_ops.py, tests/test_planner.py
+- What changed: Scan recursively with FFmpeg and preserve relative paths. Plan folder-local numbers, rename-only copies, conversion names, missing fields and Skip, Rename or Ask outcomes without writing files.
+- Why: FR-07, FR-19, FR-35, FR-40 and FR-70 through FR-72 require consistent names and safe destinations across consumers.
+- Tests: 66 passed on Python 3.11.18 and 66 on 3.14.2. The initial pipe check missed TIFF. Seekable input passed the TIFF regression and a seven-format scan.
+- Known issues / follow-ups: Connect PlanRow to the GUI and workers in their blocks. Resolve Ask before writing and recheck containment at write time.
+
 ## 2026-12-05 — feat/exif-timestamps — feat(core): preserve output timestamps
 - Files: app/core/timestamp.py, app/core/external/, tests/test_timestamp.py, tests/test_win_file_times.py, comms.md, docs/logs/closed_tickets.md, docs/logs/open_tickets.md
 - What changed: Copy last-write and creation times independently. Return the logged warning messages to the worker for Status delivery.
