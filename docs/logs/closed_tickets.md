@@ -1,5 +1,10 @@
 # FormatForge closed ticket log
 
+## 2026-12-05 — Creation-time failure policy (SO-3)
+- Where: FR-20 and System Specification 11.3.
+- Decision: Keep the verified output, count it as converted and warn in the log and Status tab if copying creation time fails.
+- Status: answered by author. End-to-end verification is in [open tickets](open_tickets.md).
+
 See [open decisions and questions](../../comms.md) for unresolved items.
 
 ## 2026-12-05 — Naming token spellings and specialised fields
