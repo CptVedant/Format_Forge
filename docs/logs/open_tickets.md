@@ -2,20 +2,6 @@
 
 See [end-to-end checks](../end_to_end_checks.md) for the integration checklists and run record.
 
-## 2026-12-26 — Temporary output ownership (SO-4)
-- Type: question
-- Where: System Specification 11.2, Block 5 encoder and cleanup.
-- Problem: Which temporary names may FormatForge remove after a crash?
-- Options: Use `photo.<unique-id>.ffpart.jpg` beside the target and clean up only abandoned files identified by the app's run log, after checking containment and ownership.
-- Status: Awaiting the author's [cleanup decision](../../comms.md#2026-12-26--temporary-files-so-4) before Block 5. Verify abandoned, active and unrelated files separately.
-
-## 2026-12-26 — Rotated output dimensions (SO-5)
-- Type: question
-- Where: System Specification 11.1, Block 5 output checks.
-- Problem: How should conversion and verification handle EXIF rotation?
-- Options: Apply orientation once to converted pixels, clear the rotation tag and compare displayed dimensions. Test 90°, 180° and 270° images. Rename-only copies retain their bytes.
-- Status: Awaiting the author's [orientation decision](../../comms.md#2026-12-26--rotated-photos-so-5) before Block 5. Check displayed dimensions and double rotation in the converted file.
-
 ## 2026-12-26 — Verify names from preview through conversion
 - Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). The three consumers still need an end-to-end comparison.
 - When: Run once the GUI and conversion workers consume PlanRow (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).

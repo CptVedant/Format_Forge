@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 19:15 — docs/block-5-decisions — docs(core): record output safety decisions
+- Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md, docs/end_to_end_checks.md
+- What changed: Started from the verified merge of PR #18 at 7ee0b7c. Archived the author's two Block 5 decisions and linked their acceptance checks.
+- Why: Keep approved behavior separate from pending test results.
+- Tests: Fetched main and reviewed the merge parents, decision text and Markdown links.
+- Known issues / follow-ups: Local documentation branch. Block 5 implementation awaits approval.
+
 ## 2026-12-26 18:58 — feat/scanning-output-planning — docs(repo): centralise end-to-end checks
 - Files: docs/end_to_end_checks.md, AGENTS.md, docs/logs/open_tickets.md, docs/logs/repo.md
 - What changed: Moved the FR-72 and SO-3 checklists into [end-to-end checks](../end_to_end_checks.md) and linked them from the routing map and open tickets.

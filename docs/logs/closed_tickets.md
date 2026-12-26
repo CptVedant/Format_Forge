@@ -1,5 +1,15 @@
 # FormatForge closed ticket log
 
+## 2026-12-26 — Temporary output ownership (SO-4)
+- Where: System Specification 11.2. Which temporary files may FormatForge remove after a crash?
+- Author's answer: Approved as proposed. Use `photo.<unique-id>.ffpart.jpg` beside the final output, and clean up only files the run log marks as abandoned. Write the run log entry before creating the temporary file.
+- Status: Resolved by the author. [Crash recovery checks](../end_to_end_checks.md#crash-recovery) pending.
+
+## 2026-12-26 — Rotated output dimensions (SO-5)
+- Where: System Specification 11.1. How should conversion and verification handle EXIF orientation?
+- Author's answer: Approved with the displayed-size route. Apply the EXIF orientation to the pixels, clear the rotation tag, and report the displayed dimensions. Do not keep the raw stored size with the tag, since WebP and AVIF viewers don't apply it consistently. Read the orientation tag before resizing so the displayed dimensions are correct.
+- Status: Resolved by the author. [Orientation checks](../end_to_end_checks.md#photo-orientation) pending.
+
 ## 2026-12-26 — Publish the Block 4 follow-up
 - Where: [PR #18](https://github.com/CptVedant/Format_Forge/pull/18), feat/scanning-output-planning.
 - Decision: The author approved pushing bfd6ebe and 19a5875 to the existing branch.

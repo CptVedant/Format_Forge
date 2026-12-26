@@ -1,8 +1,15 @@
 # Core change log
 
+## 2026-12-26 19:15 — docs/block-5-decisions — docs(core): record output safety decisions
+- Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md, docs/end_to_end_checks.md
+- What changed: [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) requires logging the unique sibling path before creation and cleaning only logged abandoned files. [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) requires reading orientation before resizing, applying it to pixels, clearing the tag and reporting displayed dimensions.
+- Why: Protect unrelated files during recovery and prevent double rotation during conversion.
+- Tests: Compared the decisions with the author's comms_update_4.md and reviewed ticket links.
+- Known issues / follow-ups: [Crash recovery](../end_to_end_checks.md#crash-recovery) and [orientation](../end_to_end_checks.md#photo-orientation) await implementation.
+
 ## 2026-12-26 18:54 — feat/scanning-output-planning — docs(repo): reconcile block 4 tickets
 - Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md
-- What changed: Backfilled [SO-4](../../comms.md#2026-12-26--temporary-files-so-4) and [SO-5](../../comms.md#2026-12-26--rotated-photos-so-5) from chat. Archived the verified planner checks and retained the [integration checklist](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
+- What changed: Backfilled [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) from chat. Archived the verified planner checks and retained the [integration checklist](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
 - Why: FR-72 requires verification after the GUI and workers connect. Both encoder proposals still need an author decision.
 - Tests: Reviewed the existing test evidence and ticket history. Documentation only.
 - Known issues / follow-ups: Record each answer here and move its ticket to the closed log.
@@ -19,7 +26,7 @@
 - What changed: Recorded the preview, Dry run and worker comparison plan from 5c0e380. Added the two questions raised at the Block 5 handoff to [open tickets](open_tickets.md).
 - Why: FR-72 needs end-to-end verification. SO-4 and SO-5 need author decisions on crash cleanup and orientation.
 - Tests: Documentation only. GUI and worker verification remains pending.
-- Known issues / follow-ups: [SO-4](open_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](open_tickets.md#2026-12-26--rotated-output-dimensions-so-5). Both were entered directly in the open log after the first response.
+- Known issues / follow-ups: [SO-4](closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) and [SO-5](closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5). Both were entered directly in the open log after the first response.
 
 ## 2026-12-26 18:21 — feat/scanning-output-planning — docs(core): record planner integration checks
 - Files: docs/logs/open_tickets.md
