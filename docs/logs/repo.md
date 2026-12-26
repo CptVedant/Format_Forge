@@ -1,5 +1,12 @@
 # Repository change log
 
+## 2026-12-26 18:54 — feat/scanning-output-planning — docs(repo): reconcile block 4 tickets
+- Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md
+- What changed: Recorded [push approval and verification](closed_tickets.md#2026-12-26--publish-the-block-4-follow-up). Restored the original questions as linked references in comms.md at the author's request.
+- Why: The prior handoff omitted the questions from comms.md and the publication result from the repository log.
+- Tests: Checked Git history and remote branch and PR refs. Both remote refs matched 19a5875.
+- Known issues / follow-ups: This documentation correction is local. [SO-4 and SO-5](open_tickets.md) remain open.
+
 ## 2026-12-26 — Session close
 - Branch: feat/scanning-output-planning. Fetched origin/main at 1ddf016 (PR #14). Block 4 is outside that history. The remote feature tip was 92a8486 at review.
 - Completed: 34fd5bb recorded the December 5 close, 49d1501 implemented scanning and planning, 5c0e380 added the integration checklist, 92a8486 recorded pending decisions, and bfd6ebe added regression checks and corrected the core record.

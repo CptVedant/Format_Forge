@@ -1,5 +1,12 @@
 # Core change log
 
+## 2026-12-26 18:54 — feat/scanning-output-planning — docs(repo): reconcile block 4 tickets
+- Files: comms.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md, docs/logs/core.md, docs/logs/repo.md
+- What changed: Backfilled [SO-4](../../comms.md#2026-12-26--temporary-files-so-4) and [SO-5](../../comms.md#2026-12-26--rotated-photos-so-5) from chat. Archived the verified planner checks and retained the [integration checklist](open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion).
+- Why: FR-72 requires verification after the GUI and workers connect. Both encoder proposals still need an author decision.
+- Tests: Reviewed the existing test evidence and ticket history. Documentation only.
+- Known issues / follow-ups: Record each answer here and move its ticket to the closed log.
+
 ## 2026-12-26 18:40 — feat/scanning-output-planning — test(core): cover decoder and scan boundaries
 - Files: tests/test_ffmpeg_runner.py, tests/test_file_ops.py, docs/logs/core.md
 - What changed: Added runner tests for invalid JSON, audio, movies and decode timeouts. Tested traversal of a long Unicode path with a read-only source using a stub decoder.

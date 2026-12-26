@@ -5,16 +5,17 @@
 - Where: System Specification 11.2, Block 5 encoder and cleanup.
 - Problem: Which temporary names may FormatForge remove after a crash?
 - Options: Use `photo.<unique-id>.ffpart.jpg` beside the target and clean up only abandoned files identified by the app's run log, after checking containment and ownership.
-- Status: open, awaiting author confirmation before implementing cleanup.
+- Status: Awaiting the author's [cleanup decision](../../comms.md#2026-12-26--temporary-files-so-4) before Block 5. Verify abandoned, active and unrelated files separately.
 
 ## 2026-12-26 — Rotated output dimensions (SO-5)
 - Type: question
 - Where: System Specification 11.1, Block 5 output checks.
 - Problem: How should conversion and verification handle EXIF rotation?
 - Options: Apply orientation once to converted pixels, clear the rotation tag and compare displayed dimensions. Test 90°, 180° and 270° images. Rename-only copies retain their bytes.
-- Status: open, awaiting author confirmation before implementing orientation handling.
+- Status: Awaiting the author's [orientation decision](../../comms.md#2026-12-26--rotated-photos-so-5) before Block 5. Check displayed dimensions and double rotation in the converted file.
 
 ## 2026-12-26 — Verify names from preview through conversion
+- Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). The three consumers still need an end-to-end comparison.
 - When: Run once the GUI and conversion workers consume PlanRow (FR-19, FR-35, FR-40, FR-70 through FR-72, FR-81).
 1. Use an isolated test batch with root files, two nested folders, repeated stems, missing ratings and 1,000 images in one folder. Include an existing output and a case-only name conflict.
 2. Start each policy from the same destination snapshot. Capture the live preview, every Dry run row and the worker's final relative paths. Confirm preview matches the first row and Dry run creates no folders or files.
