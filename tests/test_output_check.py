@@ -147,3 +147,20 @@ def test_replaced_after_verification_never_published(tmp_path: Path) -> None:
     assert not target.exists()
     remaining, = target.parent.iterdir()
     assert remaining.read_bytes() == b"unrelated"
+
+
+def test_journal_parallel_new_folder_safe(tmp_path: Path) -> None:
+    """FR-40, FR-59: concurrent first writes share checked directory creation."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    journal = OutputJournal(tmp_path / "new", tmp_path)
+
+    def reserve(index: int) -> None:
+        target = journal.root / str(index // 3) / f"{index}.png"
+        with journal.reserve(target) as part:
+            part.write_bytes(b"test")
+            journal.check_owned(part)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        list(pool.map(reserve, range(90)))
+    assert not any(item.is_file() for item in journal.root.rglob("*"))

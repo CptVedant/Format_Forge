@@ -129,7 +129,7 @@ def test_cancel_partial_cleanup_preserves_source(photo: Path) -> None:
         encoder.convert(photo, root / "a.avif", Settings(output_format="AVIF"),
                         OutputJournal(root, photo.parent))
     assert photo.read_bytes() == original
-    assert not list(root.iterdir())
+    assert not root.exists()  # Cancel was already set before reservation.
 
 
 def test_encoder_detect_unavailable_cpu_selected() -> None:

@@ -8,8 +8,12 @@ Run these checks in an isolated Windows test environment once the GUI, controlle
 | [Creation-time warning](#creation-time-warning) | Pending | Pending | [SO-3 follow-up](logs/open_tickets.md#2026-12-05--check-the-creation-time-warning-in-a-real-batch) |
 | [Crash recovery](#crash-recovery) | Pending | Pending | [SO-4](logs/closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) |
 | [Photo orientation](#photo-orientation) | Pending | Pending | [SO-5](logs/closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) |
+| [Worker cancellation and parallel output](#worker-cancellation-and-parallel-output) | Pending | Pending | FR-30, FR-39, FR-90 |
+| [Thumbnail review](#thumbnail-review) | Pending | Pending | FR-56, SO-6 |
 
 ## Output names
+
+Backend evidence (2026-12-26): tests/test_pool_manager.py passed resolved rows to the real encoder. An existing file and a file added after planning both retained their original bytes, and the two unaffected rows used the planned destinations. Preview and Dry run parity await the controller and UI.
 
 FR-19, FR-35, FR-40, FR-70 through FR-72, FR-80 and FR-81. [Planner test results](logs/closed_tickets.md#2026-12-26--block-4-planner-checks)
 
@@ -22,6 +26,8 @@ FR-19, FR-35, FR-40, FR-70 through FR-72, FR-80 and FR-81. [Planner test results
 - [ ] Recheck source hashes and reconcile Status totals with files on disk.
 
 ## Creation-time warning
+
+Backend evidence (2026-12-26): tests/test_pool_manager.py forced a creation-time failure only for the first of two files. Both converted. The log and first converted event contained the same warning, and the second event had no warning. Repeat through the Status tab.
 
 FR-20 and [SO-3 decision](logs/closed_tickets.md#2026-12-05--creation-time-failure-policy-so-3)
 
@@ -55,6 +61,23 @@ FR-15 and FR-100. On 2026-12-26 the installed FFmpeg build received `-map_metada
 | PNG | Preserved | Cleared | Correct |
 | WebP | Dropped | Cleared | Correct |
 | AVIF | Dropped | Cleared | Correct |
+
+## Worker cancellation and parallel output
+
+FR-30 to FR-33, FR-39, FR-84, FR-90 and Specification 13.3. Leave the default at one during these checks.
+
+- [ ] Run the release corpus sequentially, then twice each at two and three workers. Repeat on NVENC at its session cap. Track CPU retries separately. Require matching FFmpeg decoded-stream hashes per image, successful verification and no missing outputs.
+- [ ] Start a mixed batch with an existing file, a corrupt file and valid inputs. Check each final row, filename, reason, size and Status total. Inspect the raw FFmpeg console for the failed image.
+- [ ] Cancel during an active conversion after the first file finishes. Confirm all child processes exit, the completed image survives, partial files are removed and the unprocessed count matches the remaining rows. Start another run immediately.
+- [ ] Import a large folder during conversion. Confirm thumbnails stay responsive and the foreground can cancel without waiting for import to finish.
+
+## Thumbnail review
+
+FR-54, FR-56, [SO-6 scope](logs/open_tickets.md#2026-12-26--thumbnail-format-scope-so-6).
+
+- [ ] Import an EXIF portrait, a supported image with a misleading extension, a file Pillow cannot open and two folders with the same basename. Check the tile, filename, format and group for each.
+- [ ] Verify that a failed preview shows the placeholder and leaves the conversion row available. Reimport after changing a file to check cache invalidation. Close the app and confirm no thumbnail artifacts were written.
+- [ ] If a required v1 format needs FFmpeg, attach a fixture to SO-6 for author review.
 
 ## Run record
 

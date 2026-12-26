@@ -1,5 +1,18 @@
 # Repository change log
 
+## 2026-12-26 — Session close
+- Branch: feat/workers-thumbnails, based on the merge of PR #23. Block 5 decisions and encoder implementation are in main. This session's worker and thumbnail changes are in the local commit titled feat(workers): run batches and load thumbnails.
+- Completed: Converted planned batches, exercised cancellation with a live process, fixed concurrent directory setup and verified the memory-only thumbnail cache. Both interpreter suites passed 125 tests each.
+- Local state: Changes are included in this local commit. Publication awaits approval.
+- Resume: Review [SO-6 scope](open_tickets.md#2026-12-26--thumbnail-format-scope-so-6) and [integration checks](../end_to_end_checks.md). Block 7 controller work awaits approval. No unanswered entries in comms.md.
+
+## 2026-12-26 20:08 — feat/workers-thumbnails — feat(workers): run batches and load thumbnails
+- Files: docs/logs/repo.md. See [workers](workers.md) and [core](core.md) for implementation paths.
+- What changed: Fetched origin/main and confirmed PR #23 merged at 1e69260 with no review threads or reported GitHub checks. Started feat/workers-thumbnails from that merge. Looked up module titles before opening issues #24 through #27. Related existing issues are #17, #19 and #20.
+- Why: Keep Block 6 review separate from the published Block 5 feature.
+- Tests: The first PowerShell wildcard search failed, then searching the logs directory succeeded. Python 3.11.18 and 3.14.2 each passed 125 tests without skips.
+- Follow-ups: Author approval before publishing. Keep the previous feature branch on GitHub.
+
 ## 2026-12-26 19:44 — feat/core-encoding — feat(core): encode and verify image outputs
 - Files: docs/logs/repo.md and the [Block 5 file list](core.md).
 - What changed: Started the feature branch from the local SO-4 and SO-5 decision commit on merged PR #18. Checked existing module issues and opened #19 through #22. The runner uses #17.

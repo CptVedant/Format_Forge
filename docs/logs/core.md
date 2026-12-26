@@ -1,5 +1,12 @@
 # Core change log
 
+## 2026-12-26 20:08 — feat/workers-thumbnails — feat(workers): run batches and load thumbnails
+- Files: app/core/encoder.py, app/core/external/ffmpeg_runner.py, app/core/output_check.py, app/core/thumbnails.py, tests/test_encoder.py, tests/test_output_check.py, tests/test_thumbnails.py, comms.md, docs/logs/closed_tickets.md, docs/logs/open_tickets.md, docs/logs/core.md, docs/end_to_end_checks.md
+- What changed: Serialized destination checks and folder creation inside the journal. Added cancellation during copy and before publication, queued FFmpeg diagnostics and a separate two-thread Pillow loader with orientation-aware previews, duplicate suppression, in-memory cache and placeholders.
+- Why: FR-35, FR-39, FR-40, FR-54, FR-56 and FR-91. The author [approved the SO-6 design](closed_tickets.md#2026-12-26--thumbnail-fallback-approach-so-6) and deferred FFmpeg extraction until the [input scope is known](open_tickets.md#2026-12-26--thumbnail-format-scope-so-6). Removed the answered question from comms.md.
+- Tests: Concurrent folder setup failed 15 of 90 attempts before the fix. The shared journal passed 90 reservations afterward. The first full Python 3.11 run reported 124 passes and one failed assertion expecting the output directory after pre-cancel. Corrected it to require no directory. A separate live cancellation check verifies cleanup after partial writes. Both full suites then passed all 125 tests. Thumbnail tests covered Unicode paths, EXIF, failure, cache invalidation, eviction and shutdown.
+- Follow-ups: [End-to-end checks](../end_to_end_checks.md) remain pending the GUI. Release photo tuning, metadata and the deferred NVENC driver issue remain in [open tickets](open_tickets.md).
+
 ## 2026-12-26 19:44 — feat/core-encoding — feat(core): encode and verify image outputs
 - Files: app/core/encoder.py, app/core/external/ffmpeg_runner.py, app/core/output_check.py, app/core/transparency.py, app/core/logging_setup.py, tests/test_encoder.py, tests/test_ffmpeg_runner.py, tests/test_output_check.py, tests/test_transparency.py, tests/test_logging_setup.py, docs/end_to_end_checks.md, docs/logs/core.md, docs/logs/repo.md, docs/logs/open_tickets.md, docs/logs/closed_tickets.md
 - What changed: Added native quality mapping, real NVENC detection, CPU retry, JPEG backgrounds, AVIF masks, cancellation and rotating diagnostics. Log temporary ownership before creation, recover abandoned files, verify decoding and displayed size before publication and copy timestamps.

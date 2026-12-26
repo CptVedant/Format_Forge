@@ -1,5 +1,11 @@
 # FormatForge closed ticket log
 
+## 2026-12-26 — Thumbnail fallback approach (SO-6)
+- Where: FR-56, Specification 3.6. What should happen when Pillow cannot open a thumbnail?
+- Decision: The author approved one scaled frame in memory through the FFmpeg runner if required. Cap the frame size, set a timeout and show a neutral placeholder on failure or timeout. Cache per file. Keep the original eligible for conversion regardless of preview success.
+- Evidence: Author response in comms_update_5.md, 2026-12-26.
+- Status: Approach approved. The [v1 format scope](open_tickets.md#2026-12-26--thumbnail-format-scope-so-6) remains open. Defer FFmpeg thumbnail coding until the author confirms the need.
+
 ## 2026-12-26 — Encoder mappings and CPU retry
 - Where: FR-09 through FR-14, FR-74, SO-1 and OD-1. Spec Section 10.
 - Verified: Quality 1–100 maps to JPEG 31–2, WebP 1–100 and AVIF 63–1. PNG uses effort 0–9. WebP 100 requests lossless. AVIF 100 bypasses NVENC and uses SVT lossless. Native decoded YUV samples matched on the grayscale fixture. This check excludes RGB conversion rounding.
