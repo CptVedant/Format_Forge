@@ -1,6 +1,7 @@
 """GUI-independent batch orchestration (Spec 6.1–6.7, FR-50)."""
 
 import shutil
+import subprocess
 from collections.abc import Iterable, Mapping
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
 from dataclasses import dataclass, replace
@@ -12,6 +13,7 @@ from app.config.config_manager import ConfigManager, get_runtime_dir
 from app.config.defaults import Settings
 from app.config.presets import Preset
 from app.core.encoder import Encoder
+from app.core.gpu_pixels import FORMATS, detect_gpu
 from app.core.external.ffmpeg_runner import FfmpegRunner
 from app.core.file_ops import FileScanner, SourceFile, is_inside_root
 from app.core.logging_setup import setup_logging
@@ -29,12 +31,19 @@ class StartupStatus:
 
     missing: tuple[str, ...]
     gpu_available: bool
+    gpu_name: str = ""
+    pixel_device: str = ""
+
+    def supports_gpu(self, fmt, quality):
+        if fmt in FORMATS:
+            return bool(self.pixel_device)
+        return self.gpu_available and fmt == "AVIF" and quality < 100
 
     @property
     def message(self) -> str:
         if self.missing:
             return f"Missing {', '.join(self.missing)}. Run Install.bat and restart FormatForge."
-        return "GPU encoding: Available" if self.gpu_available else "GPU encoding: Unavailable, using CPU"
+        return "GPU acceleration available" if self.gpu_available or self.pixel_device else "Using CPU"
 
 
 @dataclass(frozen=True)
@@ -101,7 +110,20 @@ class AppController:
             self._gpu = not missing and Encoder(self._probe).detect()
         except OSError as exc:
             raise OSError("Cannot start FFmpeg. Run Install.bat and check file permissions.") from exc
-        return StartupStatus(missing, self._gpu)
+        name = ""
+        utility = shutil.which("nvidia-smi.exe")
+        if utility:
+            try:
+                result = subprocess.run(
+                    [utility, "--query-gpu=name", "--format=csv,noheader"],
+                    capture_output=True, timeout=3, check=True,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+                name = ", ".join(result.stdout.decode(errors="replace").splitlines())
+            except (OSError, subprocess.SubprocessError):
+                pass
+        device = detect_gpu() if not missing else None
+        return StartupStatus(missing, self._gpu, name, device.name if device else "")
 
     def import_paths(self, paths: Iterable[Path]) -> Future[ImportBatch]:
         """FR-52, FR-53: picker and drop inputs use one background scan."""
@@ -181,7 +203,7 @@ class AppController:
 
     def start_run(self, batch: Iterable[SourceFile], settings: Settings, destination: Path, *,
                   decisions: Mapping[Path, str] | None = None, allow_low_space: bool = False,
-                  expected: Iterable[PlanRow] | None = None) -> Future[WorkerPool]:
+                  expected: Iterable[PlanRow] | None = None, use_gpu: bool = True) -> Future[WorkerPool]:
         """Spec 6.5: snapshot the request and return a handle to preflight and dispatch."""
         files = tuple(batch)
         options = replace(settings)
@@ -196,13 +218,13 @@ class AppController:
                 raise RuntimeError("A conversion is already running.")
             self._stop = Event()
             self._pending = self._executor.submit(
-                self._launch, files, options, destination, answers, allow_low_space, shown, self._stop,
+                self._launch, files, options, destination, answers, allow_low_space, shown, self._stop, use_gpu,
             )
             return self._pending
 
     def _launch(self, files: tuple[SourceFile, ...], settings: Settings, destination: Path,
                 answers: dict[Path, str], confirmed: bool, shown: tuple[PlanRow, ...] | None,
-                stop: Event) -> WorkerPool:
+                stop: Event, use_gpu: bool) -> WorkerPool:
         if stop.is_set():
             raise CancelledError()
         rows = self.start_dry_run(files, settings, destination, decisions=answers)
@@ -235,7 +257,8 @@ class AppController:
                 raise DiskSpaceWarning(root, estimate, free)
         if stop.is_set():
             raise CancelledError()
-        pool = WorkerPool(root, self.directory or get_runtime_dir(), gpu_available=self._gpu)
+        pool = WorkerPool(root, self.directory or get_runtime_dir(), gpu_available=use_gpu and self._gpu,
+                          pixel_gpu=use_gpu and settings.output_format in FORMATS and detect_gpu() is not None)
         for folder in folders:
             if stop.is_set():
                 raise CancelledError()

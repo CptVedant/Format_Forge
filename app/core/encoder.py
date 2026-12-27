@@ -16,6 +16,7 @@ from app.core.output_check import OutputError, OutputJournal, OutputVerifier, or
 from app.core.timestamp import TimestampCopier
 from app.core.transparency import has_transparency, jpeg_filter
 from app.core.validator import InputValidator
+from app.core.gpu_pixels import FORMATS, GpuError, prepare_image
 
 _logger = logging.getLogger(__name__)
 _ROTATIONS = {
@@ -62,6 +63,7 @@ class Encoder:
         self.runner = runner or FfmpegRunner()
         self.verifier = OutputVerifier(self.runner)
         self.gpu_available = False
+        self.pixel_gpu = False
 
     def detect(self) -> bool:
         """FR-09: require a working hardware encode, not just a listed device."""
@@ -137,6 +139,31 @@ class Encoder:
         return "Conversion failed. Check the image and see the log for details."
 
     def _attempt(self, source: Path, temp: Path, settings: Settings, gpu: bool) -> None:
+        if gpu and settings.output_format in FORMATS:
+            options = codec_options(settings)
+            try:
+                self.runner.check_cancelled()
+                raw, dimensions, layout = prepare_image(source, settings)
+                self.runner.check_cancelled()
+                if layout == "PNG":
+                    if self.runner.console is not None:
+                        self.runner.console.put(f"{source.name} | PNG | OpenCL + zlib | app PID {os.getpid()} | encoded in process")
+                    temp.write_bytes(raw)
+                    self._verify_output(source, temp, settings, 0)
+                    return
+                args = ["-nostdin", "-v", "error", "-xerror", "-protocol_whitelist", "pipe",
+                        "-f", "rawvideo", "-pix_fmt", layout, "-video_size", dimensions,
+                        "-i", "pipe:0", "-frames:v", "1", *options, "-y", temp.absolute()]
+                result = self.runner.run(args, source=source, input_data=raw)
+            except (GpuError, OSError, MemoryError, SyntaxError) as exc:
+                raise OutputError("GPU image preparation failed.") from exc
+        else:
+            result = self._run_standard(source, temp, settings, gpu)
+        if result.returncode:
+            raise OutputError(self.translate_error(result.stderr.decode("utf8", "replace")))
+        self._verify_output(source, temp, settings, result.returncode)
+
+    def _run_standard(self, source, temp, settings, gpu):
         args = self.build_command(source, temp, settings, gpu=gpu)
         if "pipe:0" in args:
             # Decode the primary item, including grids, without a disk sidecar.
@@ -144,11 +171,12 @@ class Encoder:
                 frame = ImageOps.exif_transpose(original).convert("RGBA")
                 frame.info.clear()
                 frame.save(pixels, format="PNG", compress_level=1)
-                result = self.runner.run(args, input_data=pixels.getvalue())
+                result = self.runner.run(args, source=source, input_data=pixels.getvalue())
         else:
-            result = self.runner.run(args)
-        if result.returncode:
-            raise OutputError(self.translate_error(result.stderr.decode("utf8", "replace")))
+            result = self.runner.run(args, source=source)
+        return result
+
+    def _verify_output(self, source, temp, settings, code):
         if settings.output_format == "AVIF" and settings.quality == 100:
             # This verifies the published 8-bit pixels, not only an intermediate plane.
             with Image.open(source) as original, Image.open(temp) as decoded:
@@ -158,14 +186,24 @@ class Encoder:
                     raise OutputError("The CPU AVIF lossless check failed. Choose PNG to keep exact pixels.")
         if settings.output_format != "AVIF":
             copy_camera_fields(source, temp, settings.output_format)
-        self.verifier.verify(source, temp, result.returncode)
+        self.verifier.verify(source, temp, code)
 
     def retry_on_cpu(self, source: Path, temp: Path, settings: Settings) -> None:
-        """FR-12: retry a failed hardware conversion once with SVT-AV1."""
-        _logger.warning("Retrying %s on CPU after GPU failure", source)
+        """FR-12: retry a failed hardware conversion once with the software codec."""
+        _logger.warning("Retrying %s on CPU after GPU failure", source, exc_info=True)
         self._attempt(source, temp, settings, False)
 
     def encode_to_temp(self, source: Path, temp: Path, settings: Settings) -> None:
+        try:
+            self._encode_to_temp(source, temp, settings)
+        except Exception as exc:
+            if self.runner.console is not None:
+                self.runner.console.put(f"{source.name} | {type(exc).__name__} | {exc}")
+            raise
+        if self.runner.console is not None:
+            self.runner.console.put(f"{source.name} | {settings.output_format or 'Original copy'} verified")
+
+    def _encode_to_temp(self, source: Path, temp: Path, settings: Settings) -> None:
         """FR-34: encode into a reserved file and verify before publication."""
         if settings.output_format is None:
             # Keep a large rename-only copy interruptible (FR-39).
@@ -178,12 +216,17 @@ class Encoder:
             if self.verifier.dimensions(source) != self.verifier.dimensions(temp):
                 raise OutputError("The copied dimensions changed.")
             return
-        hardware = self.gpu_available and settings.output_format == "AVIF" and settings.quality < 100
+        hardware = (self.pixel_gpu and settings.output_format in FORMATS) or (
+            self.gpu_available and settings.output_format == "AVIF" and settings.quality < 100
+        )
         try:
             self._attempt(source, temp, settings, hardware)
         except (OutputError, TimeoutExpired):
             if not hardware:
                 raise
+            self.runner.check_cancelled()
+            if self.runner.console is not None:
+                self.runner.console.put(f"{source.name} GPU failed, retrying on CPU.\n")
             self.retry_on_cpu(source, temp, settings)
 
     def convert(self, source: Path, target: Path, settings: Settings,

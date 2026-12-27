@@ -9,4 +9,4 @@ class DryRunTable(FileList):
         self.clear()
         for index, row in enumerate(rows):
             self.insert("", "end", iid=str(index), values=(
-                row.source, row.output, row.result, ", ".join(row.missing_fields)))
+                row.subfolder / row.source.name, row.subfolder / row.output.name, row.result, ", ".join(row.missing_fields)))

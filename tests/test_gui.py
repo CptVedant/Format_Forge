@@ -6,7 +6,7 @@ import tkinter as tk
 from PIL import Image
 import pytest
 
-from app.core.controller import AppController
+from app.core.controller import AppController, StartupStatus
 from app.gui.main_window import MainWindow, drain
 
 
@@ -103,6 +103,38 @@ def test_review_and_copy(tmp_path, gui):
     Image.new("RGB", (32, 40), "orange").save(source)
     before = source.read_bytes()
     window, until = gui
+    assert not window.input.listing.master.winfo_manager()
+    assert not window.status.console.frame.winfo_manager()
+    window.status.toggle.invoke()
+    assert window.status.console.frame.winfo_manager()
+    window.status.toggle.invoke()
+    assert not window.status.console.frame.winfo_manager()
+    assert window.output.settings().output_format == "WebP"
+    actual = window.startup
+    assert window.output.use_gpu.get() == bool(actual.pixel_device)
+    window.startup = StartupStatus((), False, pixel_device="OpenCL GPU")
+    for fmt in ("JPEG", "PNG", "WebP"):
+        window.output.variables["output_format"].set(fmt)
+        assert window.output.use_gpu.get()
+        assert window.output.device.cget("text") == "GPU + CPU"
+    window.output.device.toggle()
+    assert not window.output.use_gpu.get()
+    window.output.device.toggle()
+    window.startup = StartupStatus((), True)
+    window.output.variables["output_format"].set("AVIF")
+    assert window.output.use_gpu.get()
+    window.output.variables["quality"].set(100)
+    assert not window.output.use_gpu.get()
+    window.startup = StartupStatus((), False)
+    window.output.variables["quality"].set(50)
+    assert window.output.device.cget("state") == "disabled"
+    window.startup = actual
+    for fmt, quality in [("JPEG", 85), ("AVIF", 50), ("WebP", 75)]:
+        window.output.variables["output_format"].set(fmt)
+        assert window.output.settings().quality == quality
+    window.output.variables["output_format"].set("PNG")
+    assert window.output.settings().compression_effort == 6
+    window.output.variables["output_format"].set("Original")
     window.input.scan([root])
     until(lambda: window.batch is not None)
     until(lambda: window.input.listing.images)
@@ -139,3 +171,30 @@ def test_review_and_copy(tmp_path, gui):
         assert photo.format == "JPEG"
         assert photo.size == (32, 40)
     assert source.read_bytes() == before
+
+def test_table_scrollbars(gui):
+    from app.config.appearance import AppearanceSettings
+    from app.gui.widgets.appearance_preview import apply_style
+
+    window, _ = gui
+    for table in (window.output.table, window.status.activity):
+        window.tabs.select(table.master.master)
+        window.update_idletasks()
+        for theme in ("Dark", "Light"):
+            apply_style(window, AppearanceSettings(theme=theme))
+            window.update_idletasks()
+            assert table.vertical.cget("fg_color") == window.colors["bg_card"]
+            assert table.horizontal.cget("button_color") == window.colors["text_muted"]
+        assert not table.vertical.winfo_manager()
+        # Withdrawn Tk windows do not dispatch viewport updates automatically.
+        for axis, bar in (("y", table.vertical), ("x", table.horizontal)):
+            callback = table.cget(axis + "scrollcommand")
+            table.tk.call(callback, "0.0", "0.4")
+            assert bar.winfo_manager() == "grid"
+            table.tk.call(callback, "0.6", "1.0")
+            assert bar.winfo_manager() == "grid"
+            table.tk.call(callback, "0.0", "1.0")
+            assert not bar.winfo_manager()
+            table.tk.call(callback, "0.0", "0.5")
+            assert bar.grid_info()["column"] == (1 if axis == "y" else 0)
+            table.tk.call(callback, "0.0", "1.0")

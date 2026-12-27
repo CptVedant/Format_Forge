@@ -4,12 +4,12 @@ Run these checks in an isolated Windows test environment once the GUI is connect
 
 | Check | Python 3.11 | Python 3.14 | Tracking |
 | --- | --- | --- | --- |
-| [Output names](#output-names) | Pending | Pending | [FR-72 ticket](logs/open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion) |
+| [Output names](#output-names) | Partial | Partial | [FR-72 ticket](logs/open_tickets.md#2026-12-26--verify-names-from-preview-through-conversion) |
 | [Creation-time warning](#creation-time-warning) | Passed | Passed | [SO-3 follow-up](logs/closed_tickets.md#2026-12-05--check-the-creation-time-warning-in-a-real-batch) |
-| [Crash recovery](#crash-recovery) | Pending | Pending | [SO-4](logs/closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) |
-| [Photo orientation](#photo-orientation) | Pending | Pending | [SO-5](logs/closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) |
-| [Worker cancellation and parallel output](#worker-cancellation-and-parallel-output) | Pending | Pending | FR-30, FR-39, FR-90 |
-| [Thumbnail review](#thumbnail-review) | Pending | Pending | FR-56, SO-6 |
+| [Crash recovery](#crash-recovery) | Partial | Partial | [SO-4](logs/closed_tickets.md#2026-12-26--temporary-output-ownership-so-4) |
+| [Photo orientation](#photo-orientation) | Partial | Partial | [SO-5](logs/closed_tickets.md#2026-12-26--rotated-output-dimensions-so-5) |
+| [Worker cancellation and parallel output](#worker-cancellation-and-parallel-output) | Partial | Partial | FR-30, FR-39, FR-90 |
+| [Thumbnail review](#thumbnail-review) | Partial | Partial | FR-56, SO-6 |
 
 ## Output names
 
@@ -36,6 +36,12 @@ FR-20 and [SO-3 decision](logs/closed_tickets.md#2026-12-05--creation-time-failu
 - [x] Compare the log and Status tab. Both must identify the same file and creation-time warning.
 
 ## Crash recovery
+
+2026-12-27 — Python 3.11.18 and 3.14.2. An isolated child exited mid-write.
+The abandoned partial survived controller startup on both versions. The next
+conversion to that destination removed it, preserved an unrelated lookalike
+and published a valid image. A second recovery removed nothing. Startup-only
+cleanup remains pending.
 
 Backend evidence (2026-12-26): tests/test_output_check.py verified intent before creation, a missing file after intent, an abruptly exited child process, retries and protection of active, replaced and unrelated files. Repeat the checks below through app startup.
 
@@ -86,6 +92,12 @@ JPEG, PNG and WebP use container metadata updates without a second image encode.
 
 ## Worker cancellation and parallel output
 
+2026-12-27 — Withdrawn GUI on Python 3.11.18 and 3.14.2. Cancel during the
+second PNG left one verified file and seven unprocessed, zero failures.
+Immediate retry skipped one and converted seven. All eight planned names
+matched, all decoded, and source and completed-file hashes were unchanged.
+The author confirmed Explorer drops, naming and format defaults locally.
+
 FR-30 to FR-33, FR-39, FR-84, FR-90 and Specification 13.3. Leave the default at one during these checks.
 
 - [ ] Run the release corpus sequentially, then twice each at two and three workers. Repeat on NVENC at its session cap. Track CPU retries separately. Require matching FFmpeg decoded-stream hashes per image, successful verification and no missing outputs.
@@ -107,6 +119,22 @@ Add one row per check and interpreter. Save the preview, Dry run rows, final pat
 
 | Date | Commit | Python version | Check and policy | Result | Evidence or ticket |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 | feat/gui working tree | 3.11.18 | Creation-time warning, two PNG files | Passed | Withdrawn Tk batch, first write denied. Both decoded, two converted, zero failed. First Status warning matched the log. Second row clear. |
+| 2026-12-27 | feat/gui working tree | 3.14.2 | Creation-time warning, two PNG files | Passed | Withdrawn Tk batch, first write denied. Both decoded, two converted, zero failed. First Status warning matched the log. Second row clear. |
+
+## Source review
+
+Python 3.11.18 and 3.14.2 each completed 179 tests successfully. A concurrent run also recorded an intermittent empty drop binding. Repeat runs passed. See [OD-18](logs/open_tickets.md#2026-12-27--od-18-file-drops).
+
+On 2026-12-27 the author verified the defaults, file drops, naming, table appearance and FFmpeg console in the source application. The full checklist above also requires the remaining edge cases.
+
+| Check | Evidence |
+| --- | --- |
+| Photo settings | 13 supplied photos informed the approved defaults. WebP 75, JPEG 85, AVIF 50 and PNG effort 6 supersede the provisional trial below. |
+| RTX 5060 Laptop GPU | Actual AVIF output used av1_nvenc and forced CPU output used libsvtav1. A later AVIF run showed the same PID at launch and exit, code 0 and successful verification. |
+| OpenCL | JPEG, PNG, lossy WebP and lossless WebP passed with retry blocked. Checks included orientation, transparency, odd dimensions, concurrent workers and exact PNG and lossless WebP fixture pixels. |
+| Failure handling | Covered CPU retry, cancellation, timeout and process cleanup. See the [core log](logs/core.md) and the cancellation and recovery sections above. |
+| Packaging | The earlier extracted build passed its local smoke test. Repeat on a new build using the [Windows checklist](windows_setup.md). |
 
 ## Photo and space trial
 
@@ -135,5 +163,3 @@ The controller estimated 749,298 bytes. With mocked free space of 512 KiB, the w
 ### Manual NVENC lossless test
 
 Use the isolated [hardware test](../tests/manual/test_nvenc_lossless_manual.py) on the GPU machine. Follow the PowerShell command in its header. It uses the application runner, an experimental encoder recipe and no CPU fallback. Keep the reported diagnostic or both RGB hashes. This tests hardware capability separately from the production CPU path.
-| 2026-12-27 | feat/gui working tree | 3.11.18 | Creation-time warning, two PNG files | Passed | Withdrawn Tk batch, first write denied. Both decoded, two converted, zero failed. First Status warning matched the log. Second row clear. |
-| 2026-12-27 | feat/gui working tree | 3.14.2 | Creation-time warning, two PNG files | Passed | Withdrawn Tk batch, first write denied. Both decoded, two converted, zero failed. First Status warning matched the log. Second row clear. |

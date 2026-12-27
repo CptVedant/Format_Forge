@@ -1,3 +1,4 @@
+from app.gui.widgets.appearance_preview import button
 from tkinter import ttk, filedialog
 
 
@@ -9,4 +10,4 @@ def folder_row(parent, destination):
 
     ttk.Label(parent, text="Save to").pack(side="left")
     ttk.Entry(parent, textvariable=destination).pack(side="left", fill="x", expand=True, padx=8)
-    ttk.Button(parent, text="Browse", command=browse).pack(side="left")
+    button(parent, text="Browse", command=browse).pack(side="left")

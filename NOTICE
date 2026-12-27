@@ -1,0 +1,13 @@
+FormatForge 1.0 — Windows review build
+
+The standalone application includes the CPython runtime (PSF), Tcl/Tk
+(Tcl/Tk licence), CustomTkinter (MIT), darkdetect (BSD), packaging
+(Apache-2.0 or BSD), tkinterdnd2 and TkDND, Pillow and its image codecs,
+and pillow-heif with libheif, libde265 and x265. Consult the licence
+files supplied with each component before redistribution.
+
+Nuitka is the standalone compiler. FFmpeg and FFprobe are installed
+separately from https://www.gyan.dev/ffmpeg/builds/ if needed.
+FFmpeg project: https://ffmpeg.org/
+This review build is pending the application licence and native-codec
+redistribution review.

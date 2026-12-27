@@ -23,12 +23,13 @@ class WorkerPool:
     """One controller-owned pool. Each new batch gets a fresh cancellation scope."""
 
     def __init__(self, root: Path, directory: Path, *, gpu_available: bool = False,
-                 gpu_limit: int = 3) -> None:
+                 pixel_gpu: bool = False, gpu_limit: int = 3) -> None:
         if type(gpu_limit) is not int or gpu_limit < 1:
             raise ValueError("The GPU session limit must be a positive integer.")
         self.root = root
         self.directory = directory
         self.gpu_available = gpu_available
+        self.pixel_gpu = pixel_gpu
         self.gpu_limit = gpu_limit
         self.progress: Queue[ProgressEvent] = Queue()
         self.finished: Queue[BatchSummary] = Queue()
@@ -54,6 +55,9 @@ class WorkerPool:
             and not task.skip_reason for task in tasks
         ):
             count = min(count, self.gpu_limit)
+        # Limit simultaneous host and device buffers for large RGBA frames.
+        if self.pixel_gpu:
+            count = min(count, 2)
         return count
 
     def submit_batch(self, tasks: Iterable[ConversionTask]) -> None:
@@ -66,6 +70,7 @@ class WorkerPool:
             runner = FfmpegRunner(console=self.console)
             encoder = Encoder(runner)
             encoder.gpu_available = self.gpu_available
+            encoder.pixel_gpu = self.pixel_gpu
             self._runner = runner
             thread = Thread(target=self._run, args=(batch, count, encoder), name="batch-manager")
             try:
