@@ -1,5 +1,44 @@
 # FormatForge end-to-end checks
 
+## Windows ZIP verification - 2026-12-28
+
+Reviewed the unchanged 20,806,059-byte candidate identified below. SHA-256 matched the sidecar and CRC passed for 1,047 entries. All 32 executable, extension, DLL and font files matched build/main.dist byte for byte. No HEIC/HEIF or x265/de265 paths, HEIF decoder strings in the binaries or HEIF modules in the Nuitka report were found.
+
+The picker filters JPEG (.jpg, .jpeg, .jpe, .jfif), PNG, GIF, BMP, TIFF (.tif, .tiff), WebP and AVIF. Drops pass paths to the same content scanner. The drop event itself can return copy before unsupported inputs are filtered. Input and About source and the packaged README, setup guide and release notes disclose the exclusion. Verification used withdrawn windows and simulated inputs, not live Explorer.
+
+Focused pytest (test_file_ops plus test_import_routes) passed 19 on Python 3.11.18. Python 3.14.2 passed 18 with one Tk startup skip, repeated on retry. Both import routes then passed in separate interpreters. No application changes or full-suite rerun in this audit.
+
+The packaged inventory, MIT LICENSE and NOTICE match the checkout. Nuitka lists CustomTkinter 6.0.0, darkdetect 0.8.0, packaging 26.4, Pillow 13.0.0 and tkinterdnd2 0.7.0. All match the inventory and have licence files. Native runtime, TkDND, Pillow extensions and fonts map to [listed sources and terms](components.md). No unexpected standalone component found. Static library provenance cannot be fully established from filenames. No separate Tcl, libffi or OpenSSL notice file was found in licenses/. Verify applicable notices, shapes font coverage and VC runtime rights with the independent reviewer.
+
+
+## Decoder-only HEIF trial
+
+2026-12-27. Option 3 was tested in build/option3 on a copy of the source. The author subsequently chose Option 2. Neither HEIF plugin ships in v1.
+
+- [pi-heif 1.4.0](https://pypi.org/project/pi-heif/1.4.0/) Windows x64 wheels verified against PyPI SHA-256. CPython 3.11 digest 9b568e747e31dfc4ca09d5464e8d9475eb5958bf5289767c38280920f6454ba0 and 3.14 digest 743b971b9c0d35be8435702443596e3e9280084e68fc8d5c4de4b31fb12a1417.
+- Switched the isolated Pillow registration to pi_heif. Generated test inputs separately with the existing encoder because pi-heif only decodes. The adapted suite passed 179 on Python 3.14.2 and 178 on 3.11.18 with one Tk skip. The skipped drop case passed alone. Covered scanning, preview, copy, conversion, camera fields and invalid HEIC.
+- Nuitka standalone trial contained _pi_heif and no x265 or _pillow_heif files. Offline TkDND and HEIC startup passed. CPU and GPU codec checks passed with bitmap inputs. Those checks alone cannot detect HEIC edge errors.
+- On Python 3.14 compare RGB and RGBA at 100 x 74, 101 x 75 and 512 x 512 with orientations 1, 3, 6 and 8. Use an orange field (203,79,11), a blue rectangle (0,87,195) from (0,0) to (32,54) exclusive and alpha 128 inside the RGBA rectangle. Save HEIF with Pillow, then compare the same files in separate decoder processes after ImageOps.exif_transpose. 18 of 24 matched. All six rotated odd-size files differed. For orientation 6 RGB, 57 pixels changed on the top and right borders. Pixel (0,0) changed from (203,78,11) to (35,121,230). Separate ICC fixtures retained profile bytes and alpha with both trial interpreters.
+- Wheel notices declare LGPLv3 and reference libheif 1.18.1 and libde265 1.0.15. Both runtime probes reported [libheif 1.23.0](https://github.com/strukturag/libheif/releases/tag/v1.23.0) and [libde265 1.1.1](https://github.com/strukturag/libde265/releases/tag/v1.1.1). Verify exact matching sources, build options and notices before adoption.
+
+## Windows release candidate
+
+2026-12-27 · release/1.0.0 based on merge 1e70956 · Windows x64 · Nuitka 4.4.4
+
+| Check | Result |
+| --- | --- |
+| Source regression | 181 passed on Python 3.11.18 and 181 on 3.14.2. Two concurrent Tk skips cleared on a separate full run. |
+| Local ZIP | FormatForge-1.0.0-win64.zip, 20,806,059 bytes. All 1,047 archive entries passed CRC and the SHA-256 sidecar matched. No FFmpeg, FFprobe or settings.json found. |
+| V1 inputs | Folder and individual scans accepted all seven generated formats. HEIC bytes under .HEIC, .heif and .jpg were rejected. No HEIF plugin, libde265 or x265 files in the ZIP. See [inventory](components.md). |
+| Extraction | Temporary path with spaces. Setup scripts, README, notices, release notes, guide and component inventory matched their sources. |
+| Offline startup | Removed Python environment variables and limited PATH to System32. The extracted --self-test returned 0 with TkDND registration and generated PNG preview. |
+| Encoders | Restored the FFmpeg directory on PATH. Both --check-codecs and --check-codecs --gpu exited 0 for JPEG, PNG, WebP and AVIF. Each output reopened at 512 x 512. Hardware checks used OpenCL and AV1 NVENC with software retry disabled. |
+| Setup | Disposable LocalAppData and simulated user PATH. Rejected tampered archive and modified record. Verified 9.0.2 installation, repeat install and removal with a later unrelated PATH entry preserved. |
+
+SHA-256 `cfe928b17114e5e412db7affc0e5fc6dd08d53ac855f260b7b4a1eaa7477d7c7`
+
+Clean Windows 10 and 11 account checks remain in [Windows acceptance](windows_setup.md).
+
 Run these checks in an isolated Windows test environment once the GUI is connected to the controller and conversion workers. Use a fresh copy of the fixtures for each run. Keep all files, including junction targets, inside the test workspace.
 
 | Check | Python 3.11 | Python 3.14 | Tracking |
@@ -59,18 +98,9 @@ Backend evidence (2026-12-26): tests/test_encoder.py checked all eight EXIF valu
 
 ## Metadata by format
 
-### Generated HEIC and HEIF inputs
-
-SO-6, 2026-12-26. A generated HEVC primary image used 128 x 64 pixels, orientation 6, Make Test camera, Model Model B and DateTimeOriginal 2024:08:11 19:30:45. Both suffixes went through scanning, Pillow preview, byte-identical rename-only copying and conversion. The reopened HEIC trial gave the following results.
-
-| Destination | Make | Model | DateTimeOriginal | Display and orientation |
-| --- | --- | --- | --- | --- |
-| JPEG | Test camera | Model B | 2024:08:11 19:30:45 | 64 x 128, cleared |
-| PNG | Test camera | Model B | 2024:08:11 19:30:45 | 64 x 128, cleared |
-| WebP | Test camera | Model B | 2024:08:11 19:30:45 | 64 x 128, cleared |
-| AVIF | absent | absent | absent | 64 x 128, cleared |
-
-[Release-corpus evidence](logs/open_tickets.md#2026-12-26--validate-heic-and-heif-release-samples) remains pending. Check a phone original with container rotation, a mirrored image, a grid and a missing-tag sample. Verify the standalone build includes the pillow-heif native binaries. Preview extraction via FFmpeg stays deferred.
+| Input | Metadata checks |
+| --- | --- |
+| HEIC and HEIF | Not supported in v1. See the [archived decoder trial](#decoder-only-heif-trial). |
 
 ### Generated JPEG input
 

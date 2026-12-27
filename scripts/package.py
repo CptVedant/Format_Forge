@@ -20,12 +20,13 @@ def stage(target):
     for name in ("ffmpeg.exe", "ffprobe.exe", "settings.json"):
         if any(app.rglob(name)):
             raise RuntimeError(f"Unexpected runtime file: {name}")
-    for name in ("Install.bat", "Uninstall.bat", "README.md", "NOTICE", "LICENSE"):
+    for name in ("Install.bat", "Uninstall.bat", "README.md", "setup.md", "RELEASE_NOTES.md", "NOTICE", "LICENSE"):
         shutil.copy2(ROOT / name, target)
     (target / "scripts").mkdir()
     shutil.copy2(ROOT / "scripts/setup.ps1", target / "scripts")
     (target / "docs").mkdir()
     shutil.copy2(ROOT / "docs/windows_setup.md", target / "docs")
+    shutil.copy2(ROOT / "docs/components.md", target / "docs")
     runtime = Path(sys.base_prefix)
     licenses = target / "licenses"
     licenses.mkdir()
@@ -34,13 +35,11 @@ def stage(target):
         shutil.copy2(path, licenses / (path.parent.name + ".txt"))
 
     # TkDND loads its DLL from the same directory as pkgIndex.tcl.
-    for package in ("tkinterdnd2", "pillow-heif", "customtkinter", "Pillow", "darkdetect", "packaging"):
+    for package in ("tkinterdnd2", "customtkinter", "Pillow", "darkdetect", "packaging"):
         dist = metadata.distribution(package)
         for entry in dist.files or ():
             name = entry.as_posix()
-            if name.startswith("tkinterdnd2/tkdnd/win-x64/") or (
-                package == "pillow-heif" and name.endswith(".dll") and len(entry.parts) == 1
-            ):
+            if name.startswith("tkinterdnd2/tkdnd/win-x64/"):
                 dest = app / entry
             elif "license" in entry.name.lower() or "copying" in entry.name.lower():
                 dest = target / "licenses" / package / entry.name
@@ -48,7 +47,10 @@ def stage(target):
                 continue
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(dist.locate_file(entry), dest)
-    for pattern in ("libheif*.dll", "_pillow_heif*.pyd", "tkinterdnd2/tkdnd/win-x64/*.dll",
+    for path in app.rglob("*"):
+        if any(token in path.name.lower() for token in ("heif", "libde265", "x265")):
+            raise RuntimeError(f"Unexpected v1 dependency: {path.name}")
+    for pattern in ("tkinterdnd2/tkdnd/win-x64/*.dll",
                     "customtkinter/assets/themes/*.json"):
         if not any(app.glob(pattern)):
             raise RuntimeError(f"Missing runtime component: {pattern}")
@@ -62,7 +64,7 @@ def main():
         stage(target)
         subprocess.run([target / "FormatForge/FormatForge.exe", "--self-test"],
                        cwd=target, check=True, timeout=90)
-        archive = Path(shutil.make_archive(str(destination / "FormatForge-win64"), "zip",
+        archive = Path(shutil.make_archive(str(destination / "FormatForge-1.0.0-win64"), "zip",
                                            work, "FormatForge"))
         with archive.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()

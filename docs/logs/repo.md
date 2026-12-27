@@ -1,5 +1,26 @@
 # Repository change log
 
+## Windows ZIP verification - 2026-12-28
+
+Session close on release/1.0.0. Recorded update 12 in comms.md, open_tickets.md and [release evidence](../end_to_end_checks.md#windows-zip-verification---2026-12-28). ZIP and code unchanged. CRC, digest and binary comparisons passed. Focused tests passed 19 on 3.11.18 and all 19 on 3.14.2 across runs after isolating a repeated Tk skip. Author clean install and independent licence review pending.
+
+
+## 2026-12-27 - release/1.0.0 - Option 2
+
+Session close. [Author decision](closed_tickets.md#so-6-v1-inputs) applied in requirements.txt, scripts/build.bat and scripts/package.py. Updated README.md, setup.md, RELEASE_NOTES.md, NOTICE, docs/components.md, docs/windows_setup.md, docs/end_to_end_checks.md, ticket logs and comms.md. Nuitka 4.4.4 compiled successfully with duplicate asset warnings. Fixed stale fixture assertion and reran transient Tk skips. Python 3.11.18 and 3.14.2 each passed 181 tests. [Evidence](../end_to_end_checks.md#windows-release-candidate). Extracted local ZIP passed CRC, offline startup, CPU and GPU checks. SHA-256 cfe928b17114e5e412db7affc0e5fc6dd08d53ac855f260b7b4a1eaa7477d7c7. No publication. [Remaining checks](open_tickets.md#binary-distribution-review) include clean accounts, real metadata, disk margin, naming and legal review.
+
+
+## 2026-12-27 - release/1.0.0 - decoder investigation
+
+Session close. Isolated trial under build/option3 only. Added results to docs/end_to_end_checks.md, docs/logs/open_tickets.md and comms.md. Python 3.14.2 passed 179, 3.11.18 passed 178 with a Tk skip that passed separately. Standalone smoke checks passed. [Open colour and version discrepancies](open_tickets.md#future-heif) prevent recommending this wheel.
+
+## 2026-12-27 - release/1.0.0 - Windows release candidate
+Session close. Based on merged PR #56. Updated main.py and scripts/build.bat and scripts/package.py for diagnostics, Windows version metadata, versioned archive and notices. Updated LICENSE, NOTICE, docs/licenses, README.md, setup.md, RELEASE_NOTES.md, docs/windows_setup.md, comms.md, ticket logs and [test record](../end_to_end_checks.md#windows-release-candidate).
+
+Verified the pinned Gyan download with ffmpeg -L (GPLv3 or later). Checked installed Pillow MIT-CMU, CustomTkinter MIT, tkinterdnd2 MIT and pillow-heif wheel notices. GNU GPLv2 text came from GNU. GPLv3 and LGPLv3 downloads timed out at GNU and succeeded via SPDX license-list-data. See [remaining review](open_tickets.md#binary-distribution-review).
+
+Initial verification used a case-sensitive SystemRoot lookup. Corrected the harness. The first codec check compared WebP with Pillow WEBP. Normalised the check, rebuilt and verified the extracted executable. Final suites passed 179 each on 3.11.18 and 3.14.2. Local review only.
+
 ## 2026-12-27 - final_touches - session close
 - Source review based on afbfad4. Updated comms.md, docs/end_to_end_checks.md and the module and ticket logs after author confirmation. Reviewed 47 staged paths including prior Windows setup sources. No binaries or personal photos included.
 - Python 3.11.18 and 3.14.2 each reached 179 passes. One concurrent run returned an empty native drop binding. The 3.11 full rerun and all five 3.14 GUI checks passed. Repeat Explorer drops on clean Windows accounts.
@@ -31,7 +52,7 @@
 - Final result: FormatForge-win64.zip, 27,511,092 bytes. All 1,054 entries passed CRC, the sidecar matched and the staged executable matched the isolated extraction. Verified Gyan Essentials 9.0.2 against the pinned SHA-256. Windows PowerShell setup_checks.ps1 passed the invalid download, working pair, duplicate install, modified record rejection and removal tests using a disposable LocalAppData and simulated user PATH with a later entry.
 - Base: PR #52 merged into main at afbfad4. Created build/windows-package from the fetched merge.
 - Files: scripts/build.bat, scripts/package.py, requirements-build.txt, .gitignore, Install.bat, Uninstall.bat, scripts/setup.ps1, tests/manual/setup_checks.ps1, README.md, NOTICE, LICENSE, docs/windows_setup.md, comms.md, docs/logs/open_tickets.md and [GUI changes](gui.md).
-- Reason: Stage the Windows x64 standalone application without FFmpeg, verify required libraries before archiving, and record reversible per-user setup. [Author licence choice](../../comms.md#2026-12-27--od-4-application-licence) pending.
+- Reason: Stage the Windows x64 standalone application without FFmpeg, verify required libraries before archiving, and record reversible per-user setup. [Author licence choice](closed_tickets.md#od-4-application-licence) pending.
 - Attempts: The default sandbox cache failed. Used a project cache and allowed Nuitka's dependency scanner download. Corrected a fixture parameter name collision and tested process-scoped RemoteSigned after PowerShell blocked local scripts. The first Python 3.14 run skipped a test. The repeat with skip reporting passed all 168. Python 3.11.18 also passed all 168.
 - Checks: Staged executable and re-extracted executable passed. ZIP CRC and SHA-256 passed. No user settings, FFmpeg or FFprobe in the ZIP. Setup rejected tampered input before extraction. See [standalone review](../windows_setup.md) for outstanding clean OS checks.
 

@@ -16,13 +16,14 @@ def test_scan_long_read_only_source(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     album = tmp_path.joinpath(*(["旅行" * 20] * 7))
     album.mkdir(parents=True)
     source = album / "photo.png"
-    source.write_bytes(b"fixture")
+    Image.new("RGB", (3, 3)).save(source)
+    original = source.read_bytes()
     source.chmod(stat.S_IREAD)
     runner = FfmpegRunner()
     monkeypatch.setattr(runner, "can_decode", lambda path: True)
     try:
         assert [item.path for item in FileScanner(runner).scan(tmp_path)] == [source]
-        assert source.read_bytes() == b"fixture"
+        assert source.read_bytes() == original
         assert not source.stat().st_mode & stat.S_IWRITE
     finally:
         source.chmod(stat.S_IWRITE | stat.S_IREAD)
@@ -33,7 +34,7 @@ def test_scan_nested_images_sorted(tmp_path, monkeypatch):
     album = tmp_path / "旅行"
     album.mkdir()
     for path in (album / "b.png", album / "A.png", tmp_path / "b.png", tmp_path / "notes.txt"):
-        path.touch()
+        Image.new("RGB", (3, 3)).save(path, format="PNG")
     runner = FfmpegRunner()
     monkeypatch.setattr(runner, "can_decode", lambda path: path.suffix == ".png")
     assert [item.relative for item in FileScanner(runner).scan(tmp_path)] == [
@@ -64,52 +65,22 @@ def test_inside_root_traversal_rejected(tmp_path):
     assert not is_inside_root(root, root)
 
 
-@pytest.mark.parametrize("suffix", [".HEIC", ".heif"])
-def test_heif_input_preserves_camera_and_orientation(tmp_path: Path, suffix: str) -> None:
-    """FR-15, FR-56, FR-100, SO-6: import, preview, copy and convert actual HEVC."""
-    from app.config.defaults import Settings
-    from app.core.encoder import Encoder
-    from app.core.exif_utils import camera_fields
-    from app.core.output_check import OutputJournal
-    from app.core.thumbnails import ThumbnailLoader
+@pytest.mark.parametrize("suffix", [".HEIC", ".heif", ".HeIf"])
+def test_heif_excluded_from_both_import_routes(tmp_path, suffix, monkeypatch):
+    source = tmp_path / ("portrait" + suffix)
+    Image.new("RGB", (8, 8)).save(source, format="PNG")
+    scanner = FileScanner()
+    monkeypatch.setattr(scanner.runner, "can_decode", lambda path: pytest.fail("unexpected probe"))
+    assert scanner.scan_inputs([source]) == []
+    assert scanner.scan(tmp_path) == []
 
-    folder = tmp_path / "photos"
-    folder.mkdir()
-    source = folder / ("portrait" + suffix)
-    tags = Image.Exif()
-    tags[274] = 6
-    tags[271] = "Test camera"
-    tags[272] = "Model B"
-    tags[34665] = {36867: "2024:08:11 19:30:45"}
-    image = Image.new("RGB", (128, 64), "red")
-    image.paste("blue", (0, 0, 64, 64))
-    image.save(source, format="HEIF", exif=tags.tobytes())
-    original = source.read_bytes()
-    assert [item.path for item in FileScanner().scan(folder)] == [source]
-    assert FileScanner().scan_inputs([source])[0].path == source
-    loader = ThumbnailLoader()
-    try:
-        loader.request(source)
-        preview = loader.results.get(timeout=5)
-        assert not preview.placeholder and preview.image.size == (64, 128)
-    finally:
-        loader.close()
-    root = tmp_path / "converted"
-    journal = OutputJournal(root, tmp_path)
-    encoder = Encoder()
-    copy = root / ("original" + suffix)
-    encoder.convert(source, copy, Settings(), journal)
-    assert copy.read_bytes() == original
-    for fmt, ext in (("JPEG", "jpg"), ("PNG", "png"), ("WebP", "webp"), ("AVIF", "avif")):
-        target = root / ("result." + ext)
-        encoder.convert(source, target, Settings(output_format=fmt), journal)
-        with Image.open(target) as decoded:
-            assert decoded.size == (64, 128)
-            assert 274 not in decoded.getexif()
-            assert decoded.convert("RGB").getpixel((20, 20))[2] > 200
-        if fmt != "AVIF":
-            assert camera_fields(target) == {271: "Test camera", 272: "Model B", 36867: "2024:08:11 19:30:45"}
-    assert source.read_bytes() == original
+
+def test_unsupported_content_with_supported_name(tmp_path, monkeypatch):
+    source = tmp_path / "disguised.jpg"
+    Image.new("RGB", (8, 8)).save(source, format="PPM")
+    scanner = FileScanner()
+    monkeypatch.setattr(scanner.runner, "can_decode", lambda path: True)
+    assert not scanner.accepts(source)
 
 
 def test_scan_deferred_and_excluded_inputs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

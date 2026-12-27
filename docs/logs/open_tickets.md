@@ -1,14 +1,24 @@
 # FormatForge open implementation tickets
 
-## 2026-12-27 - Release preparation
-- OD-4 remains with the author. Select a distribution licence and review native component notices before a public release.
-- Rebuild from the reviewed revision. The earlier ZIP predates approved presets, GPU assistance, table styling and process logging. Verify setup and removal on clean accounts, then publish release notes, hashes, About description, README.md and setup.md.
-- Check GPU assistance and CPU fallback in the standalone build. Retain the [source review results](../end_to_end_checks.md#source-review) separately.
+## Windows ZIP verification - 2026-12-28
+
+Update 12. The [archive audit](../end_to_end_checks.md#windows-zip-verification---2026-12-28) found no HEIF or standalone inventory mismatch. Static linkage and notice completeness remain unconfirmed, including Tcl, libffi, OpenSSL, shapes font and VC runtime terms. Keep this ZIP local until the author records clean Windows installation, agent verification is complete and the author plus an independent reviewer record legal review. Metadata corpus, disk margin and live naming checks remain open.
+
+
+## Future HEIF
+
+Author-owned after v1. Preserve the [decoder trial](../end_to_end_checks.md#decoder-only-heif-trial). Revisit odd rotated edges, actual phone files, high bit depth, metadata and matching notices before restoring support. FFmpeg thumbnails remain deferred.
+
+## Binary distribution review
+
+- Source licence [OD-4](closed_tickets.md#od-4-application-licence) is resolved. The author requested local review only.
+- Review the [remaining components](../components.md), native codecs, fonts and runtime notices before publication.
+- [Local package checks](../end_to_end_checks.md#windows-release-candidate) passed. Complete clean-account acceptance, forced fallback checks and signing review before author approval for publication.
 
 ## 2026-12-27 — Windows review build
 - Where: Spec 7, 8 and 13.7. [Windows acceptance](../windows_setup.md).
-- Ensure the final clean-account checks include both Windows versions, Explorer drops, the original HEIF corpus, first-launch behavior and real user PATH preservation. The local smoke test uses a withdrawn Tk interpreter and generated HEIF.
-- [Application licence decision](../../comms.md#2026-12-27--od-4-application-licence) and third-party native distribution review remain open before public distribution.
+- Ensure the final clean-account checks include both Windows versions, Explorer drops, rejection of unsupported inputs, first-launch behavior and real user PATH preservation. The local smoke test uses a withdrawn Tk interpreter and generated PNG.
+- See [binary distribution review](#binary-distribution-review).
 
 ## 2026-12-27 — OD-18 file drops
 - During concurrent validation one native binding query returned empty. Repeat runs passed. Check startup and actual Explorer drops on the packaged build.
@@ -28,13 +38,6 @@
 
 See [end-to-end checks](../end_to_end_checks.md) for the integration checklists and run record.
 
-## 2026-12-26 — Validate HEIC and HEIF release samples
-- Where: FR-15, FR-56, FR-100 and [SO-6](closed_tickets.md#v1-input-formats-so-6).
-- Evidence: [Synthetic HEIC results](../end_to_end_checks.md#metadata-by-format) include oriented pixels and camera tags. No difficult-file HEIC or HEIF samples were present in the checkout.
-- Follow-up: Test original camera files, grid images, EXIF and container rotation and representative colour profiles. Record source and reopened fields in the matrix. Keep the FFmpeg thumbnail fallback deferred.
-- Block 8: Expose the supported photo inputs only. Hide RAW, JPEG XL and JPEG XR. Exclude SVG and CDR.
-- Block 9: Include pillow-heif and its native libraries in the Nuitka standalone distribution. Verify decoding and previews on a clean installation.
-- Status: Open for corpus and integration evidence.
 
 ## 2026-12-26 — Verify names from preview through conversion
 - Progress: [Planner checks passed](closed_tickets.md#2026-12-26--block-4-planner-checks). Controller preview, Dry run and worker outputs matched on disk under Skip, Rename and Ask. The reviewed-plan check rejected a late collision. Verify the displayed fields and actions in the GUI.
@@ -48,5 +51,5 @@ See [end-to-end checks](../end_to_end_checks.md) for the integration checklists 
 - Decision: [Author-approved scope](closed_tickets.md#v1-exif-scope). Keep this implementation ticket open.
 - [x] Tried explicit copying for all four formats. Retained displayed geometry and cleared the orientation tag.
 - [ ] Record reopened tag values against the difficult-file corpus before publishing any claims. Include missing tags and failures by format.
-- [ ] State supported tags and limits per format in both the UI and README. Document other tags as unsupported. Close after recording the results and disclosures. A format-specific failure does not block shipment.
+- [x] About and README describe the three camera fields, AVIF loss and other metadata limitations. The release corpus check remains open.
 - Status: open
