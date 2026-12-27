@@ -1,4 +1,5 @@
 import tkinter as tk
+from app.gui.widgets.appearance_preview import button
 from tkinter import ttk, simpledialog, messagebox
 from app.config.presets import DEFAULT_PRESET_NAME, Preset
 from app.gui.widgets.quality_control import choice
@@ -12,8 +13,8 @@ class PresetBar:
         self.box = choice(parent, "Preset", self.name, [DEFAULT_PRESET_NAME])
         self.refresh()
         self.box.bind("<<ComboboxSelected>>", self.apply)
-        ttk.Button(parent, text="Save preset", command=self.save).pack(side="left", padx=6)
-        ttk.Button(parent, text="Manage", command=self.manage).pack(side="left")
+        button(parent, text="Save preset", command=self.save).pack(side="left", padx=6)
+        button(parent, text="Manage", command=self.manage).pack(side="left")
 
     def refresh(self):
         store = self.config.presets
@@ -23,7 +24,8 @@ class PresetBar:
     def apply(self, event):
         settings = self.output.app.controller.apply_preset(self.output.settings(), self.items[self.name.get()])
         for key, var in self.output.variables.items():
-            var.set(getattr(settings, key) or "Original")
+            value = getattr(settings, key)
+            var.set("Original" if value is None else value)
         self.name.set(self.box.get())
 
     def save(self):

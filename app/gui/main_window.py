@@ -15,7 +15,7 @@ from app.gui.tabs.output_tab import OutputTab
 from app.gui.tabs.status_tab import StatusTab
 from app.gui.tabs.settings_tab import SettingsTab
 from app.gui.tabs.about_tab import AboutTab
-from app.gui.widgets.appearance_preview import apply_style
+from app.gui.widgets.appearance_preview import apply_style, button, paint
 
 
 def drain(messages, consume, limit=80):
@@ -32,8 +32,8 @@ class MainWindow(ctk.CTk):
     def __init__(self, controller=None):
         super().__init__()
         self.title("FormatForge")
-        self.geometry("1080x760")
-        self.minsize(930, 660)
+        self.geometry("1120x790")
+        self.minsize(960, 700)
         self.controller = controller or AppController()
         self.jobs = {}
         self.batch = self.pool = self.timer = self.completed_folder = None
@@ -45,10 +45,15 @@ class MainWindow(ctk.CTk):
         self.after(100, self.tick)
 
     def ready(self, startup):
-        self.notice.configure(text=startup.message)
+        self.startup = startup
+        self.notice.pack_forget()
+        if startup.missing:
+            self.notice.configure(text=startup.message)
+            self.notice.pack(side="bottom", fill="x")
+        apply_style(self, self.controller.config.settings.appearance)
         self.feedback = ttk.Label(self, padding=8, wraplength=870)
         self.feedback.pack(side="bottom", fill="x")
-        self.stop = ttk.Button(self, text="Cancel", command=self.cancel)
+        self.stop = button(self, text="Cancel", command=self.cancel)
         self.tabs = ttk.Notebook(self)
         self.tabs.pack(fill="both", expand=True, padx=16, pady=10)
         self.input = InputTab(self)
@@ -58,7 +63,7 @@ class MainWindow(ctk.CTk):
         for name, tab in [("Input", self.input), ("Customize", CustomizeTab(self)),
                           ("Output", self.output), ("Status", self.status),
                           ("Settings", SettingsTab(self)), ("About", AboutTab(self))]:
-            self.tabs.add(tab, text=name, padding=14)
+            self.tabs.add(tab, text=name, padding=(10, 18, 10, 4))
         apply_style(self, self.controller.config.settings.appearance)
 
     def save(self):
@@ -82,6 +87,7 @@ class MainWindow(ctk.CTk):
         self.answers = {}
         self.output.table.clear()
         self.output.convert.configure(state="disabled")
+        paint(self.output.convert, self.colors)
         self.output.preview.configure(text="Choose photos and an output folder")
         self.timer = self.after(300, self.preview)
 
@@ -113,6 +119,7 @@ class MainWindow(ctk.CTk):
             self.jobs.pop("preview")[0].cancel()
         self.rows = ()
         self.output.convert.configure(state="disabled")
+        paint(self.output.convert, self.colors)
         self.output.table.clear()
         try:
             self.job = self.request()
@@ -132,6 +139,7 @@ class MainWindow(ctk.CTk):
         elif rows:
             self.feedback.configure(text=f"Review {len(rows)} rows before converting.")
             self.output.convert.configure(state="normal")
+            paint(self.output.convert, self.colors)
 
     def resolve(self, action):
         for index in self.output.table.selection():
@@ -149,12 +157,12 @@ class MainWindow(ctk.CTk):
             self.tabs.tab(tab, state="disabled")
         self.tabs.select(self.status)
         self.stop.pack(side="bottom", before=self.tabs)
-        self.status.activity.clear()
+        self.status.clear()
         self.status.progress.reset(len(self.rows))
         self.feedback.configure(text="Checking the reviewed plan…")
         try:
             self.watch("launch", self.controller.start_run(*self.job, decisions=self.answers,
-                       expected=self.rows, allow_low_space=confirmed), self.started)
+                       use_gpu=self.output.use_gpu.get(), expected=self.rows, allow_low_space=confirmed), self.started)
         except (RuntimeError, ValueError) as error:
             self.unlock()
             self.feedback.configure(text=str(error))
@@ -186,6 +194,7 @@ class MainWindow(ctk.CTk):
         except Empty:
             return
         self.pool = None
+        self.status.progress.finish(summary)
         self.unlock()
         self.completed_folder = self.job[2]
         self.output.open.configure(state="normal" if self.completed_folder.is_dir() else "disabled")

@@ -1,6 +1,7 @@
 import sys
 from tkinter import ttk, filedialog, TclError
 from pathlib import Path
+from app.gui.widgets.appearance_preview import button
 from app.gui.widgets.thumbnail_grid import ThumbnailGrid
 
 
@@ -30,13 +31,15 @@ class InputTab(ttk.Frame):
             ("Add folder", lambda: self.add([filedialog.askdirectory()])),
             ("Remove selected", self.remove), ("Clear", lambda: self.scan([])),
             ("Go to Output", lambda: app.tabs.select(app.output))]:
-            ttk.Button(bar, text=label, command=action).pack(side="left", padx=4)
+            button(bar, text=label, command=action, primary=label == "Go to Output").pack(
+                side="right" if label == "Go to Output" else "left", padx=4)
         self.count = ttk.Label(self, text="Choose photos or a folder to begin.")
         self.count.pack(anchor="w", pady=8)
-        self.zone = ttk.Button(self, text="Drop files or folders here", padding=40,
+        self.zone = ttk.Button(self, text="Drop files or folders here", style="Drop.TButton",
                                command=lambda: self.add(filedialog.askopenfilenames()))
         self.zone.pack(fill="both", expand=True)
         self.listing = ThumbnailGrid(self)
+        self.listing.master.pack_forget()
         if not enable_drop(self.zone, self.drop):
             self.zone.configure(text="Choose files here or use Add folder")
         else:
@@ -73,9 +76,14 @@ class InputTab(ttk.Frame):
 
     def loaded(self, batch):
         self.app.batch = batch
-        self.count.configure(text=f"{len(batch.files)} photos   ·   {sum(batch.sizes):,} bytes")
+        count = len(batch.files)
+        unit = "photo" if count == 1 else "photos"
+        self.count.configure(text=f"{count} {unit}    ·    {sum(batch.sizes)/1_000_000:.2f} MB")
         if not batch.files:
-            self.zone.pack(fill="both", expand=True, before=self.listing.master)
+            self.listing.master.pack_forget()
+            self.zone.pack(fill="both", expand=True)
+        else:
+            self.listing.master.pack(fill="both", expand=True, pady=8)
         self.listing.populate(batch, self.app.controller.thumbnails.request)
         if not self.app.output.destination.get() or self.app.output.destination.get() == getattr(self, "suggested", ""):
             self.suggested = str(batch.suggested_destination or "")

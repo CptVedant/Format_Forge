@@ -1,5 +1,18 @@
 # Core change log
 
+## 2026-12-27 - build/windows-package - FFmpeg console session close
+- app/core/external/ffmpeg_runner.py and app/core/encoder.py report filename, codec, device, child PID, exit outcome and verification. In-process PNG identifies the app PID. CPU retries have separate process entries.
+- tests/test_ffmpeg_runner.py covers both exit outcomes, cancellation and timeout. Initial cancellation mock exposed a duplicate kill attempt, corrected by checking returncode. Interim Tk skips cleared on rerun. Python 3.11.18 and 3.14.2 each passed 179 tests. Real av1_nvenc PID 5828 exited 0 and the AVIF verified. Visual review pending.
+
+## 2026-12-27 - build/windows-package - GPU assistance for JPEG, PNG and WebP
+- app/core/gpu_pixels.py, encoder.py, controller.py and app/workers/pool_manager.py add a Windows OpenCL probe independent of NVENC. JPEG uses compositing and colour conversion, WebP uses chroma conversion or lossless packing, PNG uses Paeth prediction. CPU completes compression. Cap concurrent GPU preparations at two for buffer usage. Fall back for sources above 32 MP, unsupported modes or failed verification. tests/test_gpu_pixels.py covers real device outputs, concurrent jobs, opt-out, retry and cancellation.
+- Python 3.11.18 and 3.14.2 each passed 175 tests, including RTX 5060 Laptop GPU checks with CPU retry blocked. The first WebP probe expected 81 instead of rounded 82 for red luma. Corrected the fixture. One intermediate 3.14 Tk initialization skip cleared on rerun. Other GPU vendors and throughput remain unverified.
+
+## 2026-12-27 - build/windows-package - FormatForge 1.0 interface review
+- Updated app/core/controller.py to expose the optional NVIDIA model in startup status and pass the requested device preference to the worker pool. Existing callers retain automatic acceleration. Verified CPU lock without GPU and at AVIF quality 100, then encoded AVIF with libsvtav1 and av1_nvenc on an RTX 5060 Laptop GPU.
+- Python 3.11.18 and 3.14.2 each passed all 168 pytest tests. A separate 3.14.2 withdrawn-window check passed across both themes and four accents at Large text, including console visibility, elastic scrolling, reduced motion and real CPU/GPU AVIF outputs. Corrected the temporary visibility assertion to inspect the ScrolledText frame.
+- Follow up with visual review on Windows for native effects, scaling and layout before rebuilding the package.
+
 ## 2026-12-27 00:15 — feat/gui — expose naming fields and asynchronous review
 - Files: app/core/controller.py and tests/test_gui.py. Keep registry access and refreshed directory scans behind the controller. Snapshot settings and decisions before submitting work.
 - Checks: 166 passed per interpreter including review and conflict resolution. The first GUI construction failure and remaining manual checks are in [GUI](gui.md).

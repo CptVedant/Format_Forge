@@ -1,5 +1,13 @@
 # FormatForge closed ticket log
 
+## 2026-12-27 - final_touches - source review
+- FR-13 and OD-1. Author accepted the 13-photo defaults of WebP 75, JPEG 85, AVIF 50 and PNG effort 6. Explicit preset values take precedence.
+- The author confirmed source drag and drop, naming, table styling and the FFmpeg console. The console now identifies the encoder, PID, exit status and verification. See [release checks](open_tickets.md) for standalone coverage.
+
+## 2026-12-27 - build/windows-package - GPU assistance for JPEG, PNG and WebP
+- Author approved expanding the 1.0 GPU scope to JPEG, WebP and PNG in chat. OpenCL handles pixel preparation with CPU compression and automatic CPU retry. See README.md and the core and GUI change logs.
+- Python 3.11.18 and 3.14.2 each passed 175 tests, including RTX 5060 Laptop GPU checks with CPU retry blocked. The first WebP probe expected 81 instead of rounded 82 for red luma. Corrected the fixture. One intermediate 3.14 Tk initialization skip cleared on rerun. Other GPU vendors and throughput remain unverified.
+
 ## OD-18 Windows drop dependency
 - Date: 2026-12-27. Author decision in comms_update_8.md, FR-52 and FR-53.
 - Decision: Approve tkinterdnd2 for Windows. Retain both pickers even if the extension fails. The controller owns scanning and validation for both input methods.

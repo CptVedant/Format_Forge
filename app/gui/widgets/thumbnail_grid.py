@@ -18,13 +18,42 @@ class ThumbnailGrid(tk.Canvas):
         self.configure(yscrollcommand=bar.set)
         self.pack(fill="both", expand=True)
         self.bind("<Configure>", self.layout)
-        self.bind("<MouseWheel>", lambda event: self.yview_scroll(-int(event.delta/120), "units"))
+        self.offset = 0
+        self.spring = None
+        self.bind("<MouseWheel>", self.scroll)
         self.bind("<Button-1>", self.select_tile)
         self.bind("<Control-a>", self.select_all)
         self.bind("<<ThemeChanged>>", self.layout)
         self.clear()
 
+    def scroll(self, event):
+        first, last = self.yview()
+        direction = -1 if event.delta > 0 else 1
+        edge = first <= 0 if direction < 0 else last >= 1
+        if not self.tiles:
+            return "break"
+        if not edge:
+            self.yview_scroll(direction, "units")
+        elif self.winfo_toplevel().controller.config.settings.appearance.motion != "Reduced":
+            target = max(-30, min(30, self.offset - 12 * direction))
+            self.move("all", 0, target-self.offset)
+            self.offset = target
+            if self.spring:
+                self.after_cancel(self.spring)
+            self.spring = self.after(70, self.rebound)
+        return "break"
+
+    def rebound(self):
+        target = int(self.offset * .7)
+        self.move("all", 0, target-self.offset)
+        self.offset = target
+        self.spring = self.after(16, self.rebound) if target else None
+
     def clear(self):
+        if self.spring:
+            self.after_cancel(self.spring)
+            self.spring = None
+        self.offset = 0
         self.delete("all")
         self.images = {}
         self.groups = defaultdict(list)
@@ -44,6 +73,10 @@ class ThumbnailGrid(tk.Canvas):
             return
         style = ttk.Style(self)
         self.configure(background=style.lookup(".", "background"))
+        if self.spring:
+            self.after_cancel(self.spring)
+            self.spring = None
+        self.offset = 0
         self.delete("all")
         self.tiles.clear()
         self.hits.clear()
@@ -68,7 +101,9 @@ class ThumbnailGrid(tk.Canvas):
                 for element in (box, photo, label):
                     self.hits[element] = key
             y += ((len(paths)+columns-1)//columns)*self.height_per_tile
-        self.configure(scrollregion=(0, 0, self.winfo_width(), y))
+        self.configure(scrollregion=(0, 0, self.winfo_width(), max(y, self.winfo_height())))
+        if y <= self.winfo_height():
+            self.yview_moveto(0)
 
     def color(self, key):
         style = ttk.Style(self)

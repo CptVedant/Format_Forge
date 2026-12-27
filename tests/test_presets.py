@@ -7,7 +7,8 @@ def test_preset_store_builtins_use_approved_values() -> None:
     """FR-61, FR-62, OD-6: launch rename-only and keep the approved values."""
     builtins = PresetStore().builtin()
 
-    assert builtins[DEFAULT_PRESET_NAME] == builtins["Renaming batch picture"] == Preset(None)
+    assert builtins[DEFAULT_PRESET_NAME] == Preset("WebP", quality=75)
+    assert builtins["Renaming batch picture"] == Preset(None)
     assert builtins["Pic for web"] == Preset("WebP", quality=80)
     assert builtins["High compression"] == Preset("AVIF", quality=45)
     assert builtins["Moderate compression"] == Preset("WebP", quality=70)

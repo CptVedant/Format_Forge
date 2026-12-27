@@ -1,6 +1,17 @@
 # FormatForge open implementation tickets
 
+## 2026-12-27 - Release preparation
+- OD-4 remains with the author. Select a distribution licence and review native component notices before a public release.
+- Rebuild from the reviewed revision. The earlier ZIP predates approved presets, GPU assistance, table styling and process logging. Verify setup and removal on clean accounts, then publish release notes, hashes, About description, README.md and setup.md.
+- Check GPU assistance and CPU fallback in the standalone build. Retain the [source review results](../end_to_end_checks.md#source-review) separately.
+
+## 2026-12-27 — Windows review build
+- Where: Spec 7, 8 and 13.7. [Windows acceptance](../windows_setup.md).
+- Ensure the final clean-account checks include both Windows versions, Explorer drops, the original HEIF corpus, first-launch behavior and real user PATH preservation. The local smoke test uses a withdrawn Tk interpreter and generated HEIF.
+- [Application licence decision](../../comms.md#2026-12-27--od-4-application-licence) and third-party native distribution review remain open before public distribution.
+
 ## 2026-12-27 — OD-18 file drops
+- During concurrent validation one native binding query returned empty. Repeat runs passed. Check startup and actual Explorer drops on the packaged build.
 - Where: FR-52, FR-53 and FR-07. [Dependency approved](closed_tickets.md#od-18-windows-drop-dependency) in comms_update_8.md.
 - [x] Block 8: Add tkinterdnd2 on Windows. Keep Add files and Add folder usable when native initialization fails. Show the empty drop zone and route picker and drop paths through the same controller import.
 - [x] Verify individual files, recursive folder drops and unavailable-extension fallback. Compare counts and relative folder groups with picker import, including Main folder.
@@ -14,10 +25,6 @@
 ## 2026-12-26 — Hardware AVIF lossless diagnostic
 - SO-1. The author wants [CPU lossless](closed_tickets.md#cpu-lossless-avif-at-quality-100) now and [the opt-in GPU test](../../tests/manual/test_nvenc_lossless_manual.py) later. The original lossless attempt reported no capable device. The suspected driver cause remains unproven.
 - Run on the intended RTX machine with the opt-in variable in the test header. Save command, FFmpeg and driver versions, exit and stderr or decoded RGB hashes. Keep CPU as the application route.
-
-## 2026-12-26 — Confirm Balanced and compression choices
-- FR-13 and OD-1. [Photo trial](../end_to_end_checks.md#photo-and-space-trial) recorded size, time, error and visual comparisons. The installed WebP encoder ignored the old quality option. The corrected stream option produced distinct images.
-- Keep Balanced 75 and presets provisional. Compare portraits, foliage and low-light textures before final tuning. The author supplied one sunset fixture. No original photo is stored in Git.
 
 See [end-to-end checks](../end_to_end_checks.md) for the integration checklists and run record.
 

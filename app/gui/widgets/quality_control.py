@@ -4,7 +4,7 @@ from tkinter import ttk
 def choice(parent, label, variable, values):
     ttk.Label(parent, text=label).pack(side="left", padx=6)
     box = ttk.Combobox(parent, textvariable=variable, values=values, state="readonly",
-                       width=max(map(lambda item: len(str(item)), values))+2)
+                       font="ForgeBody", width=max(5, max(len(str(item)) for item in values)+2))
     box.pack(side="left")
     return box
 

@@ -1,5 +1,9 @@
 # Config change log
 
+## 2026-12-27 — build/windows-package — set photo defaults
+- app/config/presets.py, tests/test_presets.py. Author approved the 13-photo settings. Default WebP 75, JPEG 85, AVIF 50 and PNG effort 6. Preserve explicit saved choices including zero and the rename-only preset.
+- Initial combined GUI run reported a Tk handle error. Isolated review and preset checks passed 4 each on 3.11 and 3.14. Rebuild pending.
+
 ## 2026-12-04 23:51 — feat/config-settings — feat(config): add application settings
 - Files: app/config/, app/__init__.py, tests/test_appearance.py, tests/test_config_manager.py, tests/test_defaults.py, tests/test_presets.py, .gitignore, AGENTS.md, comms.md, docs/logs/
 - What changed: Added settings, the rename-only Default alias, built-in and saved presets, four complete palettes, and validated JSON persistence. Settings and logs can use the per-user fallback when the application folder is read-only.

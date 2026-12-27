@@ -42,9 +42,16 @@ class FfmpegRunner:
                     process.kill()
 
     def run(self, args: list[str | Path], *, probe: bool = False,
-            timeout: float = 300, input_data: bytes | None = None) -> subprocess.CompletedProcess:
+            source: Path | None = None, timeout: float = 300, input_data: bytes | None = None) -> subprocess.CompletedProcess:
         """FR-46, NFR-14: execute local commands without a shell."""
         command = [str(self.probe_executable if probe else self.executable), *map(str, args)]
+        label = ""
+        if self.console is not None and source is not None:
+            codec = command[command.index("-c:v") + 1]
+            stage = "OpenCL + CPU" if input_data is not None and "rawvideo" in command else (
+                "GPU" if codec.endswith("_nvenc") else "CPU"
+            )
+            label = f"{source.name} | {Path(command[0]).name} | {codec} ({stage})"
         with self._lock:
             self.check_cancelled()
             process = subprocess.Popen(
@@ -52,7 +59,11 @@ class FfmpegRunner:
                 stderr=subprocess.PIPE, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             self._active.add(process)
+        outcome = "interrupted"
         stderr = b""
+        if label:
+            label += f" | PID {process.pid}"
+            self.console.put(f"{label} | started")
         try:
             try:
                 if input_data is None:
@@ -60,6 +71,7 @@ class FfmpegRunner:
                 else:
                     stdout, stderr = process.communicate(input=input_data, timeout=timeout)
             except subprocess.TimeoutExpired:
+                outcome = "timed out"
                 process.kill()
                 stdout, stderr = process.communicate()
                 _logger.error("Timeout %s exit=%s %s", command, process.returncode, stderr)
@@ -67,12 +79,21 @@ class FfmpegRunner:
             _logger.info("%s exit=%s %s", subprocess.list2cmdline(command), process.returncode,
                          (stderr or b"").decode("utf8", "replace"))
             self.check_cancelled()
+            outcome = "failed" if process.returncode else "completed"
             return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+        except CancelledError:
+            outcome = "cancelled"
+            raise
         finally:
+            if process.returncode is None:
+                process.kill()
+                process.wait()
             if self.console is not None and stderr:
                 self.console.put(stderr.decode("utf8", "replace"))
             with self._lock:
                 self._active.discard(process)
+            if label:
+                self.console.put(f"{label} | {outcome} | exited with code {process.returncode}")
 
     def probe(self, path: Path) -> dict:
         """Read local stream information without relying on the filename."""

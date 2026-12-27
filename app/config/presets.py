@@ -23,8 +23,14 @@ class Preset:
 
 DEFAULT_PRESET_NAME = "Default"
 _RENAME_ONLY = Preset(output_format=None)
+FORMAT_DEFAULTS = {
+    "WebP": Preset(output_format="WebP", quality=75),
+    "JPEG": Preset(output_format="JPEG", quality=85),
+    "AVIF": Preset(output_format="AVIF", quality=50),
+    "PNG": Preset(output_format="PNG", compression_effort=6),
+}
 _BUILTIN_PRESETS = {
-    DEFAULT_PRESET_NAME: _RENAME_ONLY,
+    DEFAULT_PRESET_NAME: FORMAT_DEFAULTS["WebP"],
     "Renaming batch picture": _RENAME_ONLY,
     "Pic for web": Preset(output_format="WebP", quality=80),
     "High compression": Preset(output_format="AVIF", quality=45),

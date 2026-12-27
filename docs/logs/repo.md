@@ -1,5 +1,40 @@
 # Repository change log
 
+## 2026-12-27 - final_touches - session close
+- Source review based on afbfad4. Updated comms.md, docs/end_to_end_checks.md and the module and ticket logs after author confirmation. Reviewed 47 staged paths including prior Windows setup sources. No binaries or personal photos included.
+- Python 3.11.18 and 3.14.2 each reached 179 passes. One concurrent run returned an empty native drop binding. The 3.11 full rerun and all five 3.14 GUI checks passed. Repeat Explorer drops on clean Windows accounts.
+- Next phase covers the fresh build, installation checks, release documentation and outstanding licence decision.
+
+## 2026-12-27 - build/windows-package - FFmpeg console session close
+- app/core/external/ffmpeg_runner.py and app/core/encoder.py report filename, codec, device, child PID, exit outcome and verification. In-process PNG identifies the app PID. CPU retries have separate process entries.
+- tests/test_ffmpeg_runner.py covers both exit outcomes, cancellation and timeout. Initial cancellation mock exposed a duplicate kill attempt, corrected by checking returncode. Interim Tk skips cleared on rerun. Python 3.11.18 and 3.14.2 each passed 179 tests. Real av1_nvenc PID 5828 exited 0 and the AVIF verified. Visual review pending.
+
+## 2026-12-27 - build/windows-package - Output and Status table polish
+- Session close. Updated app/gui/widgets/file_list.py and appearance_preview.py for a one-pixel themed edge and rounded CustomTkinter scrollbars that hide independently. Kept Treeview headings and keyboard navigation.
+- tests/test_gui.py exercises both tables and themes. Withdrawn Tk suppressed automatic viewport notifications, so the test invokes registered callbacks directly. Live visual and drag checks remain pending.
+- Python 3.11.18 passed 176 tests. Python 3.14.2 passed 174 with two Tk initialization skips. Both skipped cases passed on targeted reruns.
+
+## 2026-12-27 - build/windows-package - GPU assistance for JPEG, PNG and WebP
+- Session close. Author expanded 1.0 scope to GPU assistance for JPEG, WebP and PNG. Updated README.md, About, Settings, Output, core and worker code and regression coverage. See core and GUI logs. Review packaging and benchmark representative batches separately.
+- Python 3.11.18 and 3.14.2 each passed 175 tests, including RTX 5060 Laptop GPU checks with CPU retry blocked. The first WebP probe expected 81 instead of rounded 82 for red luma. Corrected the fixture. One intermediate 3.14 Tk initialization skip cleared on rerun. Other GPU vendors and throughput remain unverified.
+
+## 2026-12-27 - build/windows-package - FormatForge 1.0 interface review
+- Session close. Updated README.md and NOTICE alongside the GUI and controller changes for the 1.0 interface. No packaging, staging or publication in this review. The previous ZIP predates the interface changes.
+- Python 3.11.18 and 3.14.2 each passed all 168 pytest tests. A separate 3.14.2 withdrawn-window check passed across both themes and four accents at Large text, including console visibility, elastic scrolling, reduced motion and real CPU/GPU AVIF outputs. Corrected the temporary visibility assertion to inspect the ScrolledText frame.
+- Follow up with visual review on Windows for native effects, scaling and layout before rebuilding the package.
+
+## 2026-12-27 — build/windows-package — batch review
+- app/gui/widgets/field_picker.py adds opt-in underscores between adjacent fields. Author verified defaults, drops and naming. See docs/end_to_end_checks.md for the restart gap.
+- Python 3.11.18 and 3.14.2 each passed six cancellation and six recovery selections (five shared tests). Withdrawn Tk reported fallback font rendering. Temporary GUI harness in build/test_batch_check.py. No publication.
+
+## 2026-12-27 — build/windows-package — Block 9 review session
+- Final result: FormatForge-win64.zip, 27,511,092 bytes. All 1,054 entries passed CRC, the sidecar matched and the staged executable matched the isolated extraction. Verified Gyan Essentials 9.0.2 against the pinned SHA-256. Windows PowerShell setup_checks.ps1 passed the invalid download, working pair, duplicate install, modified record rejection and removal tests using a disposable LocalAppData and simulated user PATH with a later entry.
+- Base: PR #52 merged into main at afbfad4. Created build/windows-package from the fetched merge.
+- Files: scripts/build.bat, scripts/package.py, requirements-build.txt, .gitignore, Install.bat, Uninstall.bat, scripts/setup.ps1, tests/manual/setup_checks.ps1, README.md, NOTICE, LICENSE, docs/windows_setup.md, comms.md, docs/logs/open_tickets.md and [GUI changes](gui.md).
+- Reason: Stage the Windows x64 standalone application without FFmpeg, verify required libraries before archiving, and record reversible per-user setup. [Author licence choice](../../comms.md#2026-12-27--od-4-application-licence) pending.
+- Attempts: The default sandbox cache failed. Used a project cache and allowed Nuitka's dependency scanner download. Corrected a fixture parameter name collision and tested process-scoped RemoteSigned after PowerShell blocked local scripts. The first Python 3.14 run skipped a test. The repeat with skip reporting passed all 168. Python 3.11.18 also passed all 168.
+- Checks: Staged executable and re-extracted executable passed. ZIP CRC and SHA-256 passed. No user settings, FFmpeg or FFprobe in the ZIP. Setup rejected tampered input before extraction. See [standalone review](../windows_setup.md) for outstanding clean OS checks.
+
 ## 2026-12-27 — feat/gui — feat(gui): add desktop batch review and conversion
 - Checked remote main and confirmed feat/gui was free. Reviewed 32 staged files including the GUI tests, controller, dependency pins, decision archive and logs. The sandbox DNS lookup failed, then direct Git access verified the remote. GUI issues #32 through #51 were created before committing. Author approved push and PR. Merge remains separate.
 - Checks: staged whitespace check passed. Both Python suites passed 168 tests each. Follow up on the clean Windows package in Block 9.

@@ -1,5 +1,8 @@
 # Workers change log
 
+## 2026-12-27 - final_touches - source review
+- app/workers/pool_manager.py passes OpenCL support independently of NVENC. Limit GPU-assisted preparation to two concurrent frames to bound buffer use. tests/test_gpu_pixels.py exercised parallel conversions, CPU retry and cancellation. See [core results](core.md).
+
 ## 2026-12-26 20:38 — feat/core-controller — feat(core): coordinate conversion batches
 - Files: app/workers/pool_manager.py, tests/test_controller.py, docs/logs/workers.md
 - What changed: Exposed lock-protected activity and manager completion so the controller prevents overlapping runs and waits for cleanup on shutdown. Kept the worker queues as the progress interface.
