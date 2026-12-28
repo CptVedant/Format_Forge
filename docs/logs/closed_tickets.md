@@ -1,5 +1,10 @@
 # FormatForge closed ticket log
 
+## Disk estimate on a constrained volume
+
+2026-12-28. FR-37 warning and full-drive reporting solved by author confirmation. [WebP results](../end_to_end_checks.md#disk-full-verification).
+
+
 ## SO-6 v1 inputs
 
 2026-12-27. Author decision in comms_update_11.md supersedes the earlier HEIF approval. Option 2 retains JPEG, PNG, GIF, BMP, TIFF, WebP and AVIF only. FFmpeg thumbnail fallback stays deferred. [Future HEIF](open_tickets.md#future-heif) belongs to the author.

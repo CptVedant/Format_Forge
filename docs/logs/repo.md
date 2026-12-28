@@ -1,5 +1,10 @@
 # Repository change log
 
+## 2026-12-28 - release/1.0.0 - disk full verification
+
+Session close. Updated comms.md, docs/end_to_end_checks.md and open and closed ticket logs after author testing. Verified 9 successes plus 4 full-drive failures across 13 files. Documentation only. Pytest omitted. Cleanup and abort remain unverified.
+
+
 ## Windows ZIP verification - 2026-12-28
 
 Session close on release/1.0.0. Recorded update 12 in comms.md, open_tickets.md and [release evidence](../end_to_end_checks.md#windows-zip-verification---2026-12-28). ZIP and code unchanged. CRC, digest and binary comparisons passed. Focused tests passed 19 on 3.11.18 and all 19 on 3.14.2 across runs after isolating a repeated Tk skip. Author clean install and independent licence review pending.
@@ -219,3 +224,16 @@ Initial verification used a case-sensitive SystemRoot lookup. Corrected the harn
 - Why: Establish the workflow in the Session 5 directive, Sections 9–12, before backend work.
 - Tests: Git verified the ignore rules and staged diff. Origin was fetched successfully.
 - Known issues / follow-ups: Repository setup is tracked in GitHub issue #1.
+
+## 2026-12-28 - Metadata check
+
+README.md and docs/end_to_end_checks.md record 136 successful encoder outputs and 170 CSV rows after retrying an early read. ExifTool confirmed AVIF tag loss. Original rotated phone samples remain open. Documentation only, pytest omitted.
+
+Session close 2026-12-28. Updated README.md and docs/end_to_end_checks.md after 92 successful conversions and 115 ExifTool reads. Tagged phone input still needed. Documentation only, pytest omitted.
+
+## 2026-12-28 - Tagged phone JPEGs
+
+Session close. README.md and [test matrix](../end_to_end_checks.md#tagged-phone-jpegs) record 24 successful conversions and 30 ExifTool rows. AVIF lost all three camera fields. Rotated phone coverage remains open. Documentation only, pytest omitted.
+## 2026-12-29 01:52 - release/1.0.0 - record manual release checks
+
+Session close. README, comms, end-to-end checks and ticket logs capture metadata limits, disk checks and naming results. See [manual evidence](../end_to_end_checks.md#2026-12-29-windows-manual-follow-up). Documentation only. Git diff check passed. Shell DNS failed for GitHub and gh was unavailable. Refresh packaged README and checksum before distribution. Clean Windows and licensing reviews remain pending.

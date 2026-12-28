@@ -1,5 +1,10 @@
 # FormatForge end-to-end checks
 
+## Disk full verification
+
+2026-12-28. FR-37 passed for the warning and runtime error report. Author screenshots on Windows show F: with 11,902,976 and 4,276,224 bytes free against a 40,167,604-byte estimate. Both prompts offered a choice to continue. The WebP batch accounted for all 13 files with 9 converted, 4 failed, 0 skipped and 0 unprocessed. Each failure advised freeing space and retrying. FFmpeg reported no space left on device on the final CPU retry. The screenshots cover the continue path. Abort, temporary file cleanup and estimate accuracy across formats remain unverified.
+
+
 ## Windows ZIP verification - 2026-12-28
 
 Reviewed the unchanged 20,806,059-byte candidate identified below. SHA-256 matched the sidecar and CRC passed for 1,047 entries. All 32 executable, extension, DLL and font files matched build/main.dist byte for byte. No HEIC/HEIF or x265/de265 paths, HEIF decoder strings in the binaries or HEIF modules in the Nuitka report were found.
@@ -98,6 +103,96 @@ Backend evidence (2026-12-26): tests/test_encoder.py checked all eight EXIF valu
 
 ## Metadata by format
 
+### Photo corpus
+
+#### Tagged phone JPEGs
+
+Six realme 9 5G Speed Edition originals from New folder.zip, ordered by filename. FormatForge Encoder.encode_to_temp used fresh Settings for each format (quality 75, compression effort 6). All 24 conversions succeeded. ExifTool 13.71 compared 30 CSV rows. K means an exact match and M means missing from the output. Tag order is Make / Model / DateTimeOriginal / Orientation. All sources contained all four tags with normal orientation and no GPS coordinates. Rotated phone coverage remains open.
+
+| Source | WebP | JPEG | PNG | AVIF |
+|---|---|---|---|---|
+| Phone 1 | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| Phone 2 | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| Phone 3 | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| Phone 4 | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| Phone 5 | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| Phone 6 | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+
+
+#### Phone ZIP follow-up
+
+2026-12-28. All 23 JPEGs converted with the same default encoder settings. ExifTool 13.71 read 115 files. GPSLatitude was also absent throughout. IDs follow archive order. M means missing for Make / Model / DateTimeOriginal / Orientation. All four fields were absent from every source.
+
+| Source | WebP | JPEG | PNG | AVIF |
+|---|---|---|---|---|
+| Z01.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z02.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z03.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z04.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z05.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z06.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z07.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z08.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z09.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z10.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z11.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z12.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z13.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z14.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z15.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z16.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z17.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z18.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z19.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z20.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z21.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z22.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| Z23.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+
+#### Clipboard and camera samples
+
+
+FormatForge Encoder.encode_to_temp with fresh Settings per format (quality 75, effort 6). ExifTool 13.71 read 34 sources and 136 successful outputs with -Make -Model -DateTimeOriginal -Orientation -csv. Files and CSV stayed outside Git. S01 through S27 follow attachment order. All four tags were absent in those clipboard JPEGs. The [Canon 40D and Nikon GPS DSCN0010](https://github.com/ianare/exif-samples/tree/master/jpg) supplied camera fields. The edited JPEG and PNG, WebP and AVIF inputs were re-saved Nikon derivatives with EXIF. [Portrait 6](https://github.com/recurser/exif-orientation-examples/blob/master/Portrait_6.jpg) supplied rotation. Original rotated phone coverage remains open.
+
+Cells follow Make / Model / DateTimeOriginal / Orientation. K means kept exactly, M means missing from output, C means changed or added. Only Canon, Nikon and the four derivatives had the first three fields. Those sources except the AVIF derivative had normal orientation. Portrait 6 had 90 degrees clockwise. Tag removal alone cannot establish pixel orientation.
+
+| Source | WebP | JPEG | PNG | AVIF |
+|---|---|---|---|---|
+| avif.avif | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| canon_sample.jpg | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| edited.jpg | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| nikon_sample.jpg | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| png.png | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+| rot_sample.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S01.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S02.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S03.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S04.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S05.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S06.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S07.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S08.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S09.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S10.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S11.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S12.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S13.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S14.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S15.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S16.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S17.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S18.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S19.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S20.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S21.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S22.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S23.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S24.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S25.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S26.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| S27.jpg | M/M/M/M | M/M/M/M | M/M/M/M | M/M/M/M |
+| webp.webp | K/K/K/M | K/K/K/M | K/K/K/M | M/M/M/M |
+
 | Input | Metadata checks |
 | --- | --- |
 | HEIC and HEIF | Not supported in v1. See the [archived decoder trial](#decoder-only-heif-trial). |
@@ -193,3 +288,9 @@ The controller estimated 749,298 bytes. With mocked free space of 512 KiB, the w
 ### Manual NVENC lossless test
 
 Use the isolated [hardware test](../tests/manual/test_nvenc_lossless_manual.py) on the GPU machine. Follow the PowerShell command in its header. It uses the application runner, an experimental encoder recipe and no CPU fallback. Keep the reported diagnostic or both RGB hashes. This tests hardware capability separately from the production CPU path.
+
+## 2026-12-29 Windows manual follow-up
+
+The author reported successful GUI checks on Python 3.11 and 3.14. The 17-file batch included nine root PNGs and two folders with six and two JPEGs. Original and WebP names matched the reported previews. Missing ratings produced unknown and numbering restarted per folder. WebP quality 75 with four workers converted 17. Skip skipped 17, Rename converted 17 with _1 suffixes and Ask converted three root PNGs with _2 suffixes and skipped 14. No failures or unprocessed files in these runs.
+
+The author repeated cancellation at the low-space warning and confirmed no new files or folders. The separate temporary-file search returned no matches. The GPS sample lost location in JPEG, PNG, WebP and AVIF according to the session report. Rotation and the 1,000-image run were deferred. Clean Windows and independent licensing checks remain open.

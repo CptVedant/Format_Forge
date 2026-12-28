@@ -2,7 +2,7 @@
 
 ## Windows ZIP verification - 2026-12-28
 
-Update 12. The [archive audit](../end_to_end_checks.md#windows-zip-verification---2026-12-28) found no HEIF or standalone inventory mismatch. Static linkage and notice completeness remain unconfirmed, including Tcl, libffi, OpenSSL, shapes font and VC runtime terms. Keep this ZIP local until the author records clean Windows installation, agent verification is complete and the author plus an independent reviewer record legal review. Metadata corpus, disk margin and live naming checks remain open.
+Update 12. The [archive audit](../end_to_end_checks.md#windows-zip-verification---2026-12-28) found no HEIF or standalone inventory mismatch. Static linkage and notice completeness remain unconfirmed, including Tcl, libffi, OpenSSL, shapes font and VC runtime terms. Keep this ZIP local until the author records clean Windows installation, agent verification is complete and the author plus an independent reviewer record legal review. The author verified the 17-file naming batch and disk cancellation. Rotation and scale checks are deferred.
 
 
 ## Future HEIF
@@ -28,10 +28,6 @@ Author-owned after v1. Preserve the [decoder trial](../end_to_end_checks.md#deco
 - [ ] Block 9: Verify tkinterdnd2 and its native libraries load in a clean Nuitka standalone installation. Exercise actual file and folder drops there.
 - Status: Block 8 verified with simulated drop data and withdrawn Tk windows. Clean standalone verification remains open.
 
-## 2026-12-26 — Disk estimate on a constrained volume
-- FR-37. Author requests a real small drive trial before deciding a safety margin. [Simulation](../end_to_end_checks.md#photo-and-space-trial) showed a PNG larger than the available simulated space. No safety margin has been chosen.
-- Repeat on a disposable small volume. Record actual free bytes, estimate, target size, warning, abort and cleanup for copies and expanded formats. Do not fill a working drive.
-
 ## 2026-12-26 — Hardware AVIF lossless diagnostic
 - SO-1. The author wants [CPU lossless](closed_tickets.md#cpu-lossless-avif-at-quality-100) now and [the opt-in GPU test](../../tests/manual/test_nvenc_lossless_manual.py) later. The original lossless attempt reported no capable device. The suspected driver cause remains unproven.
 - Run on the intended RTX machine with the opt-in variable in the test header. Save command, FFmpeg and driver versions, exit and stderr or decoded RGB hashes. Keep CPU as the application route.
@@ -53,3 +49,11 @@ See [end-to-end checks](../end_to_end_checks.md) for the integration checklists 
 - [ ] Record reopened tag values against the difficult-file corpus before publishing any claims. Include missing tags and failures by format.
 - [x] About and README describe the three camera fields, AVIF loss and other metadata limitations. The release corpus check remains open.
 - Status: open
+
+## 2026-12-28 - Metadata check
+
+README.md and docs/end_to_end_checks.md record 136 successful encoder outputs and 170 CSV rows after retrying an early read. ExifTool confirmed AVIF tag loss. Original rotated phone samples remain open. Documentation only, pytest omitted.
+
+## 2026-12-28 - Tagged phone JPEGs
+
+Session close. README.md and [test matrix](../end_to_end_checks.md#tagged-phone-jpegs) record 24 successful conversions and 30 ExifTool rows. AVIF lost all three camera fields. Rotated phone coverage remains open. Documentation only, pytest omitted.

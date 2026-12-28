@@ -37,8 +37,7 @@ space estimate. Start with one worker. Higher worker counts are experimental.
 ### Camera information
 
 Conversions orient pixels for display. JPEG, PNG and WebP try to retain
-Make, Model and DateTimeOriginal. AVIF dropped all three in the generated
-test corpus. Other metadata, including GPS and editing history, may be lost.
+Make, Model and DateTimeOriginal. In [tests](docs/end_to_end_checks.md#photo-corpus) with six realme 9 5G Speed Edition JPEGs, Canon and Nikon JPEGs and four re-saved Nikon files, JPEG, PNG and WebP kept all three fields. AVIF lost all three. The 27 clipboard JPEGs and 23 JPEGs supplied in a ZIP lacked these fields at import. All four formats dropped the normal Orientation tag on the six phone photos. Rotated phone photos remain untested. Other metadata, including GPS and editing history, may be lost.
 Choose Original when
 you need the source precision or all original tags.
 
