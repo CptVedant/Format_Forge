@@ -1,5 +1,13 @@
 # Gui change log
 
+## 2026-12-27 - release/1.0.0 - Option 2
+
+Updated app/gui/tabs/input_tab.py and about_tab.py, picker stub in tests/test_gui.py and withdrawn-window PNG check in main.py. Picker and drop routes use shared scanning. Two Tk initialization skips during concurrent testing cleared on a separate run. Python 3.11.18 and 3.14.2 each passed 181 tests. [Evidence](../end_to_end_checks.md#windows-release-candidate). Clean-account Explorer checks remain open.
+
+
+## 2026-12-27 - release/1.0.0 - Windows release candidate
+Updated app/gui/tabs/about_tab.py with author credit, MIT licence, metadata limits and hardware routes. Both Python suites passed 179 tests. The packaged startup test covers withdrawn Tk registration. Live About layout review remains open.
+
 ## 2026-12-27 - final_touches - source review
 - The author confirmed the appearance of both shared tables and the working Status console after the earlier visual review requests. See [source review](../end_to_end_checks.md#source-review).
 
@@ -28,7 +36,7 @@
 ## 2026-12-27 — build/windows-package — add executable startup checks
 - Files: main.py and app/gui/tabs/about_tab.py. Include version, project link and separate tool source. The standalone self-test uses the actual TkDND registration function and thumbnail queue.
 - Checks: Hidden source test and standalone test passed. Extracted ZIP returned zero in a folder with spaces with only Windows on PATH and Python environment variables cleared. Generated HEIF preview and drop registration passed. The first build predated the self-test and timed out in the test runner. Recompiled with the test switch and then the About credit.
-- Both final suites passed 168 tests. See [clean Windows checklist](../windows_setup.md) and [licence decision](../../comms.md#2026-12-27--od-4-application-licence).
+- Both final suites passed 168 tests. See [clean Windows checklist](../windows_setup.md) and [licence decision](closed_tickets.md#od-4-application-licence).
 
 ## 2026-12-27 — feat/gui — feat(gui): add desktop batch review and conversion
 - main.py and app/gui/ correspond to GitHub issues #32 through #51 in creation order. Controller integration uses #29. Keep incomplete acceptance items open for review.

@@ -36,18 +36,21 @@ def _raise_scan_error(error: OSError) -> None:
     raise error
 
 
-# SO-6: shared with the future file picker. Do not rely on suffixes alone.
+# SO-6: restrict Pillow to the seven v1 decoders, including for renamed files.
+INPUT_FORMATS = ("JPEG", "PNG", "GIF", "BMP", "TIFF", "WEBP", "AVIF")
+INPUT_PATTERNS = ("*.jpg", "*.jpeg", "*.jpe", "*.jfif", "*.png", "*.gif", "*.bmp",
+                  "*.tif", "*.tiff", "*.webp", "*.avif")
 DEFERRED_INPUTS = frozenset({
-    ".cr2", ".cr3", ".nef", ".arw", ".raw", ".dng", ".jxl", ".jxr", ".hdp", ".wdp",
+    ".heic", ".heif", ".heics", ".heifs", ".hif", ".cr2", ".cr3", ".nef", ".arw", ".raw", ".dng", ".jxl", ".jxr", ".hdp", ".wdp",
     ".svg", ".svgz", ".cdr", ".eps", ".ps", ".orf", ".raf", ".rw2", ".pef", ".srw",
 })
 
 
 def needs_pillow_decode(path: Path) -> bool:
-    """SO-6: use Pillow for HEIF, first-frame GIFs and less common Pillow plugins."""
+    """SO-6: use Pillow to select the first frame of a GIF."""
     try:
         with Image.open(path) as image:
-            return image.format not in {"JPEG", "PNG", "TIFF", "BMP", "AVIF", "WEBP"}
+            return image.format == "GIF"
     except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
         return False
 
@@ -57,18 +60,16 @@ class FileScanner:
         self.runner = runner or FfmpegRunner()
 
     def accepts(self, path: Path) -> bool:
-        """FR-07, SO-6: HEIF tiles can decode even when FFmpeg cannot read the grid."""
+        """FR-07, SO-6: verify actual image contents before accepting a v1 input."""
         if path.suffix.casefold() in DEFERRED_INPUTS:
             return False
-        if path.suffix.casefold() in {".heic", ".heif"} or needs_pillow_decode(path):
-            try:
-                with Image.open(path) as image:
-                    if image.format in ("EPS", "WMF"):
-                        return False
-                    image.load()
-                return True
-            except (OSError, ValueError, SyntaxError):
-                return False
+        try:
+            with Image.open(path, formats=INPUT_FORMATS) as image:
+                image.load()
+                if image.format == "GIF":
+                    return True
+        except (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError):
+            return False
         return self.runner.can_decode(path)
 
     def scan_inputs(self, paths: Iterable[Path]) -> list[SourceFile]:

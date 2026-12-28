@@ -1,5 +1,14 @@
 # Core change log
 
+## 2026-12-27 - release/1.0.0 - Option 2
+
+Removed HEIF registration from app/core/__init__.py and the dependency from requirements.txt. app/core/file_ops.py checks seven Pillow decoders and excludes HEIF suffixes. tests/test_file_ops.py covers misleading content and excluded inputs. An outdated literal assertion failed after switching to PNG. The test now compares the original bytes. Real HEIC data disguised as JPEG was rejected. Python 3.11.18 and 3.14.2 each passed 181 tests. [Evidence](../end_to_end_checks.md#windows-release-candidate). [Future HEIF](open_tickets.md#future-heif).
+
+
+## 2026-12-27 - release/1.0.0 - decoder investigation
+
+Session close. Isolated trial under build/option3 only. Added results to docs/end_to_end_checks.md, docs/logs/open_tickets.md and comms.md. Python 3.14.2 passed 179, 3.11.18 passed 178 with a Tk skip that passed separately. Standalone smoke checks passed. [Open colour and version discrepancies](open_tickets.md#future-heif) prevent recommending this wheel.
+
 ## 2026-12-27 - build/windows-package - FFmpeg console session close
 - app/core/external/ffmpeg_runner.py and app/core/encoder.py report filename, codec, device, child PID, exit outcome and verification. In-process PNG identifies the app PID. CPU retries have separate process entries.
 - tests/test_ffmpeg_runner.py covers both exit outcomes, cancellation and timeout. Initial cancellation mock exposed a duplicate kill attempt, corrected by checking returncode. Interim Tk skips cleared on rerun. Python 3.11.18 and 3.14.2 each passed 179 tests. Real av1_nvenc PID 5828 exited 0 and the AVIF verified. Visual review pending.

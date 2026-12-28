@@ -1,5 +1,19 @@
 # FormatForge closed ticket log
 
+## Disk estimate on a constrained volume
+
+2026-12-28. FR-37 warning and full-drive reporting solved by author confirmation. [WebP results](../end_to_end_checks.md#disk-full-verification).
+
+
+## SO-6 v1 inputs
+
+2026-12-27. Author decision in comms_update_11.md supersedes the earlier HEIF approval. Option 2 retains JPEG, PNG, GIF, BMP, TIFF, WebP and AVIF only. FFmpeg thumbnail fallback stays deferred. [Future HEIF](open_tickets.md#future-heif) belongs to the author.
+
+
+## OD-4 application licence
+
+2026-12-27. Vedant Parab chose MIT for the application source in chat and comms_update_9.md (NFR-12, Spec 8.4). LICENSE, About, README and release notes carry the choice. Third-party terms remain separate. See [binary review](open_tickets.md#binary-distribution-review).
+
 ## 2026-12-27 - final_touches - source review
 - FR-13 and OD-1. Author accepted the 13-photo defaults of WebP 75, JPEG 85, AVIF 50 and PNG effort 6. Explicit preset values take precedence.
 - The author confirmed source drag and drop, naming, table styling and the FFmpeg console. The console now identifies the encoder, PID, exit status and verification. See [release checks](open_tickets.md) for standalone coverage.

@@ -65,7 +65,7 @@ def test_import_routes(tmp_path, monkeypatch, fallback, request):
     for path in (photo, nested / "second.png"):
         Image.new("RGB", (16, 12)).save(path)
     assert tab.zone.winfo_manager() == "pack"
-    monkeypatch.setattr(input_tab.filedialog, "askopenfilenames", lambda: (str(photo),))
+    monkeypatch.setattr(input_tab.filedialog, "askopenfilenames", lambda **kwargs: (str(photo),))
     monkeypatch.setattr(input_tab.filedialog, "askdirectory", lambda: str(root))
     if fallback:
         assert "Choose" in tab.zone.cget("text")
