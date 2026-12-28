@@ -1,5 +1,9 @@
 # FormatForge decisions and handoff
 
+## 2026-12-29 - Windows test update
+
+The author confirmed installation and a folder drop on clean Windows 11. Windows 10, individual file drops and independent licensing review remain pending. Keep the ZIP local. [Evidence](docs/end_to_end_checks.md#windows-11-test-zip)
+
 ## 2026-12-28 - FR-37 solved
 
 Author confirmed the low-space warning and drive-full reporting. [Evidence](docs/end_to_end_checks.md#disk-full-verification).
@@ -7,7 +11,7 @@ Author confirmed the low-space warning and drive-full reporting. [Evidence](docs
 
 ## Windows ZIP verification - 2026-12-28
 
-Update 12. The [archive audit](docs/end_to_end_checks.md#windows-zip-verification---2026-12-28) found no HEIF or standalone inventory mismatch. Static linkage and notice completeness remain unconfirmed, including Tcl, libffi, OpenSSL, shapes font and VC runtime terms. Keep this ZIP local until the author records clean Windows installation, agent verification is complete and the author plus an independent reviewer record legal review. The author verified the 17-file naming batch and disk cancellation. Rotation and scale checks are deferred.
+Update 12. The [archive audit](docs/end_to_end_checks.md#windows-zip-verification---2026-12-28) found no HEIF or standalone inventory mismatch. Static linkage and notice completeness remain unconfirmed, including Tcl, libffi, OpenSSL, shapes font and VC runtime terms. Keep this ZIP local until agent verification is complete and the author plus an independent reviewer record legal review. The author verified the 17-file naming batch and disk cancellation. Rotation and scale checks are deferred.
 
 
 ## 2026-12-27 - Option 2 approved in comms_update_11.md

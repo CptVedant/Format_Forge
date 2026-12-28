@@ -294,3 +294,9 @@ Use the isolated [hardware test](../tests/manual/test_nvenc_lossless_manual.py) 
 The author reported successful GUI checks on Python 3.11 and 3.14. The 17-file batch included nine root PNGs and two folders with six and two JPEGs. Original and WebP names matched the reported previews. Missing ratings produced unknown and numbering restarted per folder. WebP quality 75 with four workers converted 17. Skip skipped 17, Rename converted 17 with _1 suffixes and Ask converted three root PNGs with _2 suffixes and skipped 14. No failures or unprocessed files in these runs.
 
 The author repeated cancellation at the low-space warning and confirmed no new files or folders. The separate temporary-file search returned no matches. The GPS sample lost location in JPEG, PNG, WebP and AVIF according to the session report. Rotation and the 1,000-image run were deferred. Clean Windows and independent licensing checks remain open.
+
+## Windows 11 test ZIP
+
+The author confirmed installation and a folder drop on clean Windows 11. Windows 10, individual file drops and independent licensing review remain pending. Keep the ZIP local.
+
+2026-12-29. FormatForge-1.0.0-win64.zip from windows-test-8cc31dd passed local CRC and extracted self-test checks. Only README.md changed across 1,047 entries compared with the previous candidate. SHA-256 d54b4758f0d7874fb8eaa351019a44b3a71b0b5b4ecbb4bbc72fbb56573b967a.
