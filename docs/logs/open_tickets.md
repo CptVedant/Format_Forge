@@ -2,7 +2,7 @@
 
 ## Windows ZIP verification - 2026-12-28
 
-Update 12. The [archive audit](../end_to_end_checks.md#windows-zip-verification---2026-12-28) found no HEIF or standalone inventory mismatch. Static linkage and notice completeness remain unconfirmed, including Tcl, libffi, OpenSSL, shapes font and VC runtime terms. Keep this ZIP local until the author records clean Windows installation, agent verification is complete and the author plus an independent reviewer record legal review. The author verified the 17-file naming batch and disk cancellation. Rotation and scale checks are deferred.
+Update 12. The [archive audit](../end_to_end_checks.md#windows-zip-verification---2026-12-28) found no HEIF or standalone inventory mismatch. Static linkage and notice completeness remain unconfirmed, including Tcl, libffi, OpenSSL, shapes font and VC runtime terms. Keep this ZIP local until agent verification is complete and the author plus an independent reviewer record legal review. The author verified the 17-file naming batch and disk cancellation. Rotation and scale checks are deferred.
 
 
 ## Future HEIF
@@ -26,7 +26,7 @@ Author-owned after v1. Preserve the [decoder trial](../end_to_end_checks.md#deco
 - [x] Block 8: Add tkinterdnd2 on Windows. Keep Add files and Add folder usable when native initialization fails. Show the empty drop zone and route picker and drop paths through the same controller import.
 - [x] Verify individual files, recursive folder drops and unavailable-extension fallback. Compare counts and relative folder groups with picker import, including Main folder.
 - [ ] Block 9: Verify tkinterdnd2 and its native libraries load in a clean Nuitka standalone installation. Exercise actual file and folder drops there.
-- Status: Block 8 verified with simulated drop data and withdrawn Tk windows. Clean standalone verification remains open.
+- Status: Block 8 verified with simulated drop data and withdrawn Tk windows. The author confirmed installation and a folder drop on clean Windows 11. Windows 10, individual file drops and independent licensing review remain pending. Keep the ZIP local. [Test record](../end_to_end_checks.md#windows-11-test-zip)
 
 ## 2026-12-26 — Hardware AVIF lossless diagnostic
 - SO-1. The author wants [CPU lossless](closed_tickets.md#cpu-lossless-avif-at-quality-100) now and [the opt-in GPU test](../../tests/manual/test_nvenc_lossless_manual.py) later. The original lossless attempt reported no capable device. The suspected driver cause remains unproven.

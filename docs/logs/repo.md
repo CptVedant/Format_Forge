@@ -237,3 +237,7 @@ Session close. README.md and [test matrix](../end_to_end_checks.md#tagged-phone-
 ## 2026-12-29 01:52 - release/1.0.0 - record manual release checks
 
 Session close. README, comms, end-to-end checks and ticket logs capture metadata limits, disk checks and naming results. See [manual evidence](../end_to_end_checks.md#2026-12-29-windows-manual-follow-up). Documentation only. Git diff check passed. Shell DNS failed for GitHub and gh was unavailable. Refresh packaged README and checksum before distribution. Clean Windows and licensing reviews remain pending.
+
+## 2026-12-29 02:40 - docs/windows-11-verification - record Windows 11 results
+
+Session close. Updated comms.md, docs/end_to_end_checks.md and docs/logs/open_tickets.md to identify the tested archive and remaining checks. Rechecked SHA-256 against the sidecar. An initial comparison reused ZIP entry objects and failed CRC during comparison. Reopening both archives independently verified the README-only change. Documentation only, no pytest rerun. The author confirmed installation and a folder drop on clean Windows 11. Windows 10, individual file drops and independent licensing review remain pending. Keep the ZIP local.
