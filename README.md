@@ -85,4 +85,4 @@ Setup downloads [Gyan FFmpeg 9.0.2 Essentials](https://www.gyan.dev/ffmpeg/build
 separately if needed. That build reports GNU GPL version 3 or later via
 `ffmpeg -L`. An existing FFmpeg installation may use different terms.
 
-See the [component inventory](docs/components.md) for versions, licences and source links. Binary review remains open.
+See the [component inventory](docs/components.md) for versions, licences and source links.
