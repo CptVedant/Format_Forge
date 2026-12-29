@@ -37,3 +37,5 @@ FormatForge 1.0 application development is complete for source review on `final_
 - The six tabs now support full-height importing and status review, readable themed tables, optional underscores between naming fields and a collapsible per-file console with process IDs and exit results.
 - The approved defaults are WebP 75, JPEG 85, AVIF 50 and PNG effort 6. OpenCL assists JPEG, WebP and PNG. NVENC handles AVIF quality 1-99. CPU fallback and AVIF 100 remain available.
 - [Verification record](docs/end_to_end_checks.md#source-review) and [resolved decisions](docs/logs/closed_tickets.md) cover this review. [Outstanding checks](docs/logs/open_tickets.md) include metadata, full naming coverage and standalone acceptance.
+
+Windows 10 blank installer report moved to [open tickets](docs/logs/open_tickets.md).

@@ -30,8 +30,9 @@ function Download($destination) {
         throw 'Invalid FFmpeg download source.'
     }
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $ProgressPreference = 'SilentlyContinue'
-    Invoke-WebRequest -UseBasicParsing -Uri $url -MaximumRedirection 0 -OutFile $destination
+    Write-Host "Downloading $archive.zip from www.gyan.dev..."
+    $ProgressPreference = 'Continue'
+    Invoke-WebRequest -UseBasicParsing -Uri $url -MaximumRedirection 0 -TimeoutSec 300 -OutFile $destination
 }
 
 function ReadPath {
@@ -43,6 +44,7 @@ function WritePath($value) {
 }
 
 function InstallTools {
+    Write-Host 'Checking for existing FFmpeg and FFprobe tools...'
     if ((WorkingPair '') -or ((Test-Path -LiteralPath $record) -and (WorkingPair $bin))) {
         Write-Host 'FFmpeg and FFprobe already work. Skipping installation.'
         return
@@ -55,12 +57,16 @@ function InstallTools {
     New-Item -Path $stage -ItemType Directory -Force | Out-Null
     try {
         Download $zip
+        Write-Host 'Verifying download checksum...'
         if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $checksum) {
             throw 'FFmpeg checksum mismatch. Download discarded before extraction.'
         }
+        Write-Host 'Extracting FFmpeg...'
         Expand-Archive -LiteralPath $zip -DestinationPath $stage
+        Write-Host 'Testing FFmpeg and FFprobe...'
         $source = Join-Path $stage $archive
         if (!(WorkingPair (Join-Path $source 'bin'))) { throw 'Downloaded tools failed validation.' }
+        Write-Host 'Installing tools and checking the user PATH...'
         $previous = ReadPath
         $added = ($previous -split ';') -notcontains $bin
         $info = [ordered]@{folder=$folder; pathEntry=$bin; added=$added; version=$version; checksum=$checksum}

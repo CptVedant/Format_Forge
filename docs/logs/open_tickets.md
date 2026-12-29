@@ -57,3 +57,6 @@ README.md and docs/end_to_end_checks.md record 136 successful encoder outputs an
 ## 2026-12-28 - Tagged phone JPEGs
 
 Session close. README.md and [test matrix](../end_to_end_checks.md#tagged-phone-jpegs) record 24 successful conversions and 30 ExifTool rows. AVIF lost all three camera fields. Rotated phone coverage remains open. Documentation only, pytest omitted.
+
+## Windows 10 blank installer
+Author screenshot shows no output. Progress enabled locally. Pending real Windows 10 download and installation result.

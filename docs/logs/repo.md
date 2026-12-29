@@ -241,3 +241,10 @@ Session close. README, comms, end-to-end checks and ticket logs capture metadata
 ## 2026-12-29 02:40 - docs/windows-11-verification - record Windows 11 results
 
 Session close. Updated comms.md, docs/end_to_end_checks.md and docs/logs/open_tickets.md to identify the tested archive and remaining checks. Rechecked SHA-256 against the sidecar. An initial comparison reused ZIP entry objects and failed CRC during comparison. Reopening both archives independently verified the README-only change. Documentation only, no pytest rerun. The author confirmed installation and a folder drop on clean Windows 11. Windows 10, individual file drops and independent licensing review remain pending. Keep the ZIP local.
+
+## 2026-12-29 Windows 10 installation report
+Inspected Install.bat and scripts/setup.ps1. Recorded [pending error details](../../comms.md) in comms.md. Windows 10 reproduction pending. No runtime changes or pytest runs.
+
+### 2026-12-29 Installer feedback session close
+Install.bat announces startup. scripts/setup.ps1 shows stages and native progress with a 300-second request timeout. [Screenshot follow-up](open_tickets.md). Branch creation required elevated Git access. Default policy blocked setup_checks.ps1, RemoteSigned passed tamper check. Diff check passed. Python 3.14.2 pytest showed one failure then crashed in Tk after 110 tests. Launcher found no 3.11. Live download and Windows 10 checks pending.
+Checked three local dist ZIPs. All include scripts/setup.ps1 with progress suppressed. Created dist/FormatForge-setup-update.zip and checked both files byte for byte.
